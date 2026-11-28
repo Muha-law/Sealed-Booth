@@ -243,7 +243,7 @@ registerScreen({
             { className: usable.length ? 'muted' : 'warn' },
             usable.length
               ? `${usable.length} demo identities are ready — use the Vote screen to cast a real sealed ballot.`
-              : 'No demo identity currently has a live authorisation window. The keeper refreshes them every four hours.',
+              : 'No demo identity currently has a live authorisation window. The keeper refreshes them every hour.',
           ),
           ...(openNow ? [el('a', { className: 'button', href: '#/vote' }, 'Vote')] : []),
         ),

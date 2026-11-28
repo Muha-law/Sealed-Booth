@@ -268,13 +268,14 @@ native-lane signature, and the REST endpoints send no CORS headers), and a
 window lasts at most 17,280 blocks, about 6 h 51 m. So the demo would go dead
 within hours without something reopening windows.
 
-`.github/workflows/keeper.yml` runs `scripts/keeper.mjs` every 4 hours, on
+`.github/workflows/keeper.yml` runs `scripts/keeper.mjs` every hour, on
 every push to `main` and on demand:
 
 1. reads the demo election from the contract and the relayer's balance;
 2. keeps 8 unvoted, allowlisted invite identities ready: reopens each one's
-   EVM window and tops up its balance when needed. Nothing is sent when all is
-   healthy. **When fewer than 8 unvoted invites remain, it extends the pool**
+   EVM window when it is dead or has under ~3 hours (7,500 blocks) left, and
+   tops up its balance when needed. A healthy window is skipped and logged, so
+   an hourly run with nothing to do sends nothing. **When fewer than 8 unvoted invites remain, it extends the pool**
    from the master mnemonic: it funds the next HD indices (lowest free index
    first, at most 8 per run), registers their ML-DSA-87 keys, opens the
    relayer's own EVM window, and allowlists them with `addVoters`. Up to 200

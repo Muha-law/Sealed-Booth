@@ -24,9 +24,11 @@ on:
       - 'legacy/**'
       - 'docs/**'
   schedule:
-    # Every 4 hours. GitHub cron is best-effort and often late; the 6 h 51 m
-    # window cap leaves ~2 h 51 m of slack per cycle.
-    - cron: '0 */4 * * *'
+    # Hourly, at an odd minute (the top of the hour is when GitHub sheds most
+    # scheduled runs). Every 4 h was run only every 8-10 h in practice, which
+    # let the ~6 h 56 m windows lapse. The keeper reopens a window only when it
+    # has under ~3 h left, so an hourly run with nothing to do spends nothing.
+    - cron: '17 * * * *'
   workflow_dispatch: {}
 
 # Least privilege: read the repo, publish Pages. No write access to contents,

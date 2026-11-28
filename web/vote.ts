@@ -78,7 +78,7 @@ registerScreen({
           el(
             'p',
             { className: 'muted' },
-            'The keeper publishes demo identities every four hours. Without one ' +
+            'The keeper publishes demo identities every hour. Without one ' +
               'this page has no account to vote from, because a browser cannot open ' +
               'its own EVM authorisation window on this chain. Results still shows a ' +
               'real finished election.',
@@ -125,8 +125,8 @@ registerScreen({
             'p',
             { className: 'muted' },
             'Every published demo identity has either voted already or its EVM ' +
-              'authorisation window has lapsed. The keeper refreshes them every four ' +
-              'hours and provisions fresh ones when they run low, so this clears ' +
+              'authorisation window has lapsed. The keeper refreshes them every ' +
+              'hour and provisions fresh ones when they run low, so this clears ' +
               'shortly. Nothing is broken.',
           ),
         ),

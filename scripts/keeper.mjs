@@ -41,6 +41,19 @@ const DRY_RUN = process.argv.includes('--dry-run');
 const POOL_TARGET = 8;
 /** Open windows for this many blocks. The chain's maximum. */
 const WINDOW_BLOCKS = 17_280;
+/**
+ * Reopen a live window only when it has fewer than this many blocks left.
+ * 7,500 blocks is about 3 h at the measured 1.44 s per block (1.43-1.45 over
+ * the last 60,000 blocks). With an hourly schedule that leaves two missed runs
+ * of slack before a window can lapse, and a healthy window is left alone, so
+ * a run with nothing to do sends no transaction and spends no QOR.
+ */
+const REOPEN_BELOW_BLOCKS = 7_500n;
+const SECONDS_PER_BLOCK = 1.44;
+const approx = (blocks) => {
+  const m = Math.round((Number(blocks) * SECONDS_PER_BLOCK) / 60);
+  return `~${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}m`;
+};
 /** Each pool member should be able to send this many EVM transactions. */
 const WINDOW_TXS = 3;
 /** Gas a ballot might use, for sizing the window's value cap. */
@@ -287,6 +300,7 @@ const windowValue = perTx * BigInt(WINDOW_TXS);
 
 const entries = [];
 let opened = 0;
+let skipped = 0;
 let toppedUp = 0;
 
 for (const { index, acct } of pool) {
@@ -309,10 +323,29 @@ for (const { index, acct } of pool) {
   }
 
   // Only `live` is safe to test: an expired window still reports txs and value.
-  const needsWindow =
-    !status.live ||
-    BigInt(status.remainingTxs) < 1n ||
-    BigInt(status.remainingValue) < perTx;
+  // A dead or used-up window is what takes the pool below POOL_TARGET live
+  // identities, so it is always reopened. A live one is reopened only when it
+  // is about to expire; otherwise it is left alone and costs nothing.
+  const left = BigInt(status.remainingBlocks ?? 0n);
+  const reason = !status.live
+    ? 'window dead'
+    : BigInt(status.remainingTxs) < 1n
+      ? 'no transactions left'
+      : !DRY_RUN && BigInt(status.remainingValue) < perTx
+        ? 'value cap too low for one ballot'
+        : left < REOPEN_BELOW_BLOCKS
+          ? `expires in ${left} blocks (${approx(left)}), under the ${approx(REOPEN_BELOW_BLOCKS)} threshold`
+          : null;
+  const needsWindow = reason !== null;
+  if (needsWindow) {
+    console.log(`  invite ${String(index).padStart(2)}: reopening, ${reason}${DRY_RUN ? ' [dry-run]' : ''}`);
+  } else {
+    skipped++;
+    console.log(
+      `  invite ${String(index).padStart(2)}: skipped, window healthy ` +
+        `(${left} blocks ${approx(left)} left, ${status.remainingTxs} txs)`,
+    );
+  }
 
   if (needsWindow && !DRY_RUN) {
     const uni = await unifiedAccount(master, index);
@@ -352,7 +385,11 @@ for (const { index, acct } of pool) {
   );
 }
 
-console.log(`  opened ${opened} window(s), topped up ${toppedUp} balance(s)`);
+const liveCount = entries.filter((e) => e.live).length;
+console.log(
+  `  opened ${opened} window(s), skipped ${skipped} healthy, topped up ${toppedUp} balance(s); ` +
+    `${liveCount} of ${POOL_TARGET} pool identities live`,
+);
 
 // ------------------------------------------------------- publish pool.json
 
