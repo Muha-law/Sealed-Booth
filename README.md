@@ -54,10 +54,11 @@ counted.
 |---|---|
 | Election contract | [`0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2`](https://explore.qore.network/address/0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2) |
 | Live demo | #4 — *Mock Governorship Election (demo)*, open until 20 Dec 2026 (PROOF.md row 72) |
-| Finished test election | #3 — signed ballots, tallied by **three separate trustee processes**, all reporting *counted 5 of 5, no ballots rejected* |
-| Result | hedgehog 3, badger 1, otter 1 |
-| Live demo | Election.sol #2, open until 20 Dec — cast a real sealed ballot in the browser |
-| Transaction record | [PROOF.md](PROOF.md) — 70 rows, every claim with its tx |
+| Finished test election | #5 — *Mock Ward Councillor Election (test)*: 3 fictional candidates, 5 labelled test voters, open 30 minutes, counted by **three separate trustee processes** (PROOF.md rows 73-81) |
+| Result | Amina Kwarbai (Talking Drum Party) 3, Obinna Nwaokolo (Lantern Party) 1, Titilayo Adeoti (Water Pot Party) 1 |
+| Our first test election | #3 — signed ballots, tallied by **three separate trustee processes**, all reporting *counted 5 of 5, no ballots rejected* |
+| Its result | hedgehog 3, badger 1, otter 1 |
+| Transaction record | [PROOF.md](PROOF.md) — 81 rows, every claim with its tx |
 | Measured chain facts | [docs/VERIFIED-FACTS.md](docs/VERIFIED-FACTS.md) |
 | Design and trust model | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 
