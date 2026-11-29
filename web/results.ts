@@ -2,7 +2,8 @@
  * Results: plain totals first, then why they can be trusted in everyday words,
  * then the technical proof for anyone who wants to check.
  *
- * The finished election is election 3, presented as "a finished test
+ * The finished election shown is the mock ward councillor election; election 3
+ * (the animal question) moves into the technical proof as "our first test
  * election". The live mock governorship cannot have totals before it closes,
  * and the page says so rather than showing anything.
  *
@@ -10,29 +11,39 @@
  * trustees agreed on; this page does not recompute them, and says so.
  */
 import { registerScreen, type ScreenContext } from './main.ts';
-import { PROOF_ELECTION, addressUrl, read, txUrl, until, type ElectionData } from './chain.ts';
+import { FIRST_TEST_ELECTION, PROOF_ELECTION, addressUrl, read, txUrl, until, type ElectionData } from './chain.ts';
 import { el, dayMonth } from './dom.ts';
 import { candidate, icon } from './symbols.ts';
 import type { Hex } from 'viem';
 
 function bars(options: readonly string[], totals: readonly bigint[]): HTMLElement {
-  const sum = totals.reduce((a, b) => a + b, 0n);
+  const sum = totals.reduce((x, y) => x + y, 0n);
   const wrap = el('div', { className: 'bars' });
   options.forEach((option, i) => {
     const count = totals[i] ?? 0n;
     const pct = sum === 0n ? 0 : Number((count * 100n) / sum);
+    const c = candidate(option);
+    const label = c.party
+      ? el('span', { className: 'label cand' }, icon(c.symbol, 'symbol'), el('span', {}, el('strong', {}, c.name), el('span', { className: 'muted small' }, c.party)))
+      : el('span', { className: 'label' }, option);
     const track = el('div', { className: 'bar-track' }, el('div', { className: 'bar', style: `width:${count > 0n ? Math.max(pct, 3) : 0}%` }));
-    wrap.append(
-      el(
-        'div',
-        { className: 'bar-row' },
-        el('span', { className: 'label' }, option),
-        el('span', { className: 'count' }, `${count} ${count === 1n ? 'vote' : 'votes'}`),
-        track,
-      ),
-    );
+    wrap.append(el('div', { className: 'bar-row' }, label, el('span', { className: 'count' }, `${count} ${count === 1n ? 'vote' : 'votes'}`), track));
   });
   return wrap;
+}
+
+/** Everything the page shows about one finished election, read from the contract. */
+async function finishedElection(contract: Hex, electionId: bigint) {
+  const [election, options] = await Promise.all([
+    read<ElectionData>(contract, 'getElection', [electionId]),
+    read<readonly string[]>(contract, 'getOptions', [electionId]),
+  ]);
+  const [released, threshold] = await read<[number, number, boolean]>(contract, 'releaseStatus', [electionId]);
+  const [isFinal, agreements] = await read<[boolean, number, number]>(contract, 'resultStatus', [electionId]);
+  let totals: readonly bigint[] = [];
+  let counted: Hex | null = null;
+  if (isFinal) [totals, counted] = await read<[readonly bigint[], Hex, number]>(contract, 'finalResult', [electionId]);
+  return { election, options, released, threshold, isFinal, agreements, totals, counted };
 }
 
 const ext = (href: string, text: string) => el('a', { href, target: '_blank', rel: 'noreferrer' }, text);
@@ -78,32 +89,27 @@ registerScreen({
 
     // ---------------------------------------------- the finished test election
     const { contract, electionId } = PROOF_ELECTION;
-    const [election, options] = await Promise.all([
-      read<ElectionData>(contract, 'getElection', [electionId]),
-      read<readonly string[]>(contract, 'getOptions', [electionId]),
-    ]);
-    const [released, threshold] = await read<[number, number, boolean]>(contract, 'releaseStatus', [electionId]);
-    const [isFinal, agreements] = await read<[boolean, number, number]>(contract, 'resultStatus', [electionId]);
+    const fin = await finishedElection(contract, electionId);
+    const { election, threshold, agreements } = fin;
 
     const finished = el('div', { className: 'panel' });
     finished.append(
       el('h3', {}, 'A finished test election'),
-      el('p', { className: 'muted small' }, `“${election.question}” — ${election.ballotCount} voters, polls closed, counted by the trustees.`),
+      el(
+        'p',
+        { className: 'muted small' },
+        `${election.question}: ${election.ballotCount} clearly labelled test voters, polls closed, counted by the trustees. Fictional candidates and parties.`,
+      ),
     );
-    let counted: Hex | null = null;
-    if (isFinal) {
-      const [totals, set] = await read<[readonly bigint[], Hex, number]>(contract, 'finalResult', [electionId]);
-      counted = set;
-      finished.append(el('p', { className: 'small' }, el('strong', {}, 'Final result')), bars(options, totals));
-    } else {
-      finished.append(el('p', {}, 'No final result yet: the trustees have not agreed, so nothing is published.'));
-    }
+    if (fin.isFinal) finished.append(el('p', { className: 'small' }, el('strong', {}, 'Final result')), bars(fin.options, fin.totals));
+    else finished.append(el('p', {}, 'No final result yet: fewer than 2 trustees have reported the same totals, so nothing is published.'));
     mount.append(finished);
 
     // ---------------------------------------------- honest, in plain words
     const point = (n: number, title: string, ...body: (Node | string)[]) =>
       el('li', {}, el('span', { className: 'n' }, String(n)), el('div', {}, el('strong', {}, title), el('p', { className: 'muted' }, ...body)));
-    const t = PROOF_ELECTION.transactions;
+    const tx = (label: string) => PROOF_ELECTION.transactions.find((x) => x.label.startsWith(label))!;
+    const allAgreed = agreements === election.trusteeCount;
     mount.append(
       el(
         'div',
@@ -116,16 +122,21 @@ registerScreen({
           point(
             2,
             'Nobody could count early.',
-            'The key that unlocks the votes was split between 3 independent trustees. It takes 2 of them together, and the contract refuses to accept a count while voting is open — ',
-            ext(txUrl(t[2]!.hash), 'here it is refusing'),
+            `The key that unlocks the votes was split between ${election.trusteeCount} independent trustees. It takes ${threshold} of them together, and the contract refuses to accept a count while voting is open — `,
+            ext(txUrl(tx('early tally').hash), 'here it is refusing'),
             '.',
           ),
-          point(3, 'The count had to agree.', `Each trustee counted on their own computer. The result only became official when ${agreements} of them reported exactly the same totals.`),
+          point(
+            3,
+            'The count had to agree.',
+            `Each trustee counted on their own computer. The result became official once ${threshold} trustees reported exactly the same totals.` +
+              (allAgreed ? ` All ${agreements} did.` : ` ${agreements} did.`),
+          ),
           point(
             4,
             'Each person could vote only once.',
             'Only voters on the list could vote, and a second attempt from the same voter was refused — ',
-            ext(txUrl(t[1]!.hash), 'see the refusal'),
+            ext(txUrl(tx('double vote').hash), 'see the refusal'),
             '.',
           ),
           point(5, 'Anyone can check.', 'Every step is a public record on the QoreChain blockchain. The links are in the technical proof below.'),
@@ -138,7 +149,7 @@ registerScreen({
             'p',
             { className: 'muted' },
             'You cannot re-count the votes yourself: they are still locked. You are trusting that ' +
-              'independent trustees agreed. And if 2 trustees teamed up after the polls closed, they ' +
+              `independent trustees agreed. And if ${threshold} trustees teamed up after the polls closed, they ` +
               'could see how each person voted. That is the trust Booth asks for — far less than ' +
               'trusting whoever runs the election, but not zero.',
           ),
@@ -147,28 +158,37 @@ registerScreen({
     );
 
     // ---------------------------------------------- technical proof
+    const first = await finishedElection(FIRST_TEST_ELECTION.contract, FIRST_TEST_ELECTION.electionId);
     const tech = el('details', { className: 'fold' });
     const row = (k: string, v: Node | string) => el('tr', {}, el('th', {}, k), el('td', {}, v));
+    const txTable = (list: readonly { label: string; hash: string }[]) =>
+      el('table', {}, ...list.map((x) => el('tr', {}, el('th', {}, x.label), el('td', {}, ext(txUrl(x.hash), 'explorer ↗')))));
+    const sub = (text: string) => el('p', { className: 'small', style: 'margin-top:1.25rem' }, el('strong', {}, text));
     tech.append(
       el('summary', {}, 'Technical proof'),
       el(
         'table',
         {},
         row('Contract', ext(addressUrl(contract), contract)),
-        row('Test election', `Election ${electionId}`),
+        row('Finished test election', `Election ${electionId}`),
         ...(pool ? [row('Live demo election', `Election ${pool.electionId}`)] : []),
-        row('Trustees', `${threshold} of ${election.trusteeCount} needed (“k of n”); ${released} of ${election.trusteeCount} released their share`),
-        row('Agreeing counts', `${agreements} trustees submitted byte-identical totals`),
-        ...(counted ? [row('Counted ballot set', el('code', {}, counted))] : []),
+        row('Trustees', `${threshold} of ${election.trusteeCount} needed (“k of n”); ${fin.released} of ${election.trusteeCount} released their share`),
+        row('Matching counts', `${agreements} trustees submitted byte-identical totals; ${threshold} were enough to make it final`),
+        ...(fin.counted ? [row('Counted ballot set', el('code', {}, fin.counted))] : []),
       ),
-      el('p', { className: 'small', style: 'margin-top:1rem' }, el('strong', {}, 'Transactions behind the test election')),
-      el(
-        'table',
-        {},
-        ...t.map((x) => el('tr', {}, el('th', {}, x.label), el('td', {}, ext(txUrl(x.hash), 'explorer ↗')))),
-      ),
+      sub(`Transactions behind election ${electionId}`),
+      txTable(PROOF_ELECTION.transactions),
       el('p', { className: 'muted small' }, 'The two refusals are meant to have failed — that is the point of them. Every transaction Booth has ever sent is listed in PROOF.md in the repository.'),
-      el('p', { className: 'small', style: 'margin-top:1rem' }, el('strong', {}, 'Words used here')),
+      sub(`Our first test election (election ${FIRST_TEST_ELECTION.electionId})`),
+      el(
+        'p',
+        { className: 'muted small' },
+        `“${first.election.question}” — the same flow with a placeholder question: ${first.election.ballotCount} signed ballots, ` +
+          `counted by ${first.election.trusteeCount} separate trustee processes, final when ${first.threshold} matched (all ${first.agreements} did).`,
+      ),
+      ...(first.isFinal ? [bars(first.options, first.totals)] : []),
+      txTable(FIRST_TEST_ELECTION.transactions),
+      sub('Words used here'),
       el(
         'dl',
         { className: 'glossary small' },

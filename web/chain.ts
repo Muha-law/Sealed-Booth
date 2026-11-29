@@ -45,13 +45,35 @@ export interface Pool {
 }
 
 /**
- * The finished election shown as the proof.
+ * The finished election shown on Results: "Mock Ward Councillor Election
+ * (test)", run by scripts/14-mock-ward.ts exactly like election 3, with five
+ * labelled test voters and three separate trustee processes.
+ */
+export const PROOF_ELECTION = {
+  contract: '0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2' as Hex,
+  electionId: 5n,
+  /** From PROOF.md. Hardcoded because eth_getLogs only reaches 10,000 blocks back. */
+  transactions: [
+    { label: 'election created', hash: '0x3039a84341db06d0b8f65ab78b97abfa26d7154488cc1c1cb474966e8b0204d2' },
+    { label: 'double vote refused (AlreadyVoted)', hash: '0xf2cf52dddd874d493a09650caa0d452ff03f1601ff9bc0d988d466784ec54cf6' },
+    { label: 'early tally refused (StillOpen)', hash: '0x91bf7169114e3b4a3966291c1408c2623f9ac72f92bc85c78032108ca1d6d957' },
+    { label: 'trustee 3 released its share', hash: '0x00ae72e6438abd5a7a51264fa2b528b320fe878645a77c608c8f5235eaee03b4' },
+    { label: 'trustee 1 released its share', hash: '0xf50b733145ab14edcbac01494cd01d615a2d61061477119c2ec4c718bbbb0573' },
+    { label: 'trustee 2 released its share', hash: '0xafe25f111ab749c2b96b8a90ad726de8ef9e003ef61579f8f8ccd448c296620e' },
+    { label: 'trustee 3 submitted its tally', hash: '0x5e986c315d66cd0d7ff4f9390eb352ea5355632359733f87d034e8bf1d7307c2' },
+    { label: 'trustee 1 submitted — result final', hash: '0xc63e71fefab81432c11b11e6d2e7a310b1189a7ed1ce8d34c2b4576edb8e2521' },
+    { label: 'trustee 2 submitted — matched the final result', hash: '0x5763a404748118865e772894bc6845b55c234930aceacb6cbb919a0f65b281fc' },
+  ] as { label: string; hash: string }[],
+} as const;
+
+/**
+ * Our first test election (the animal question), shown in the technical proof.
  *
  * Election 3, not 1: both ran the three-process trustee tally, but 3 is the one
  * whose ballots carry an ML-DSA-87 signature sealed inside the envelope and
  * verified at tally against the registry. Election 1 predates that format.
  */
-export const PROOF_ELECTION = {
+export const FIRST_TEST_ELECTION = {
   contract: '0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2' as Hex,
   electionId: 3n,
   /**

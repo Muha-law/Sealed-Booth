@@ -244,9 +244,12 @@ for (const vp of VIEWPORTS) {
   await page.locator('#nav a', { hasText: 'Results' }).click();
   await page.waitForTimeout(3500);
   const body = await page.locator('#screen').innerText();
-  if (/A finished test election/.test(body) && /hedgehog/i.test(body) && /3 votes/.test(body)) {
-    note('ok', 'results', 'plain totals of the finished test election (hedgehog 3 votes)');
-  } else note('fail', 'results', 'finished test election totals missing');
+  if (/A finished test election/.test(body) && /Mock Ward Councillor Election \(test\)/.test(body) && /Amina Kwarbai/.test(body) && /3 votes/.test(body)) {
+    note('ok', 'results', 'plain totals of the finished mock ward election (Amina Kwarbai 3 votes)');
+  } else note('fail', 'results', 'finished mock ward election totals missing');
+  if (/official once 2 trustees reported exactly the same totals\. All 3 did\./.test(body)) note('ok', 'results', 'step 3: official at 2 matching counts, all 3 matched');
+  else note('fail', 'results', 'step 3 wording about the 2-of-3 rule is wrong');
+  if (/hedgehog/i.test(body)) note('fail', 'results', 'the animal election is still outside the technical proof');
   if (/Mock Governorship Election \(demo\)/.test(body) && /sealed votes so far/.test(body)) note('ok', 'results', 'live mock election: count only, no totals before close');
   else note('fail', 'results', 'live mock election card missing');
   if (/How do we know it.s honest\?/.test(body) && /What it doesn.t prove/.test(body)) note('ok', 'results', 'plain "How do we know it is honest?" with its limits');
@@ -273,6 +276,9 @@ for (const vp of VIEWPORTS) {
     if (bad === 0) note('ok', 'results', `${hrefs.length} explorer link(s), sampled ones all resolve`);
     else note('fail', 'results', `${bad} explorer link(s) did not resolve`);
   }
+  const opened = await page.locator('#screen').innerText();
+  if (/Our first test election/.test(opened) && /hedgehog/i.test(opened)) note('ok', 'results', 'the animal election sits in the technical proof as "our first test election"');
+  else note('fail', 'results', '"our first test election" missing from the technical proof');
   console.log(`  screenshot: ${await shot('7-results-technical')}`);
 
   // ------------------------------------------------------------- 4. Q-Day

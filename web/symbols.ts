@@ -34,8 +34,14 @@ const PARTY_SYMBOLS: Record<string, string> = {
   'Lantern Party': svg(
     '<path d="M9 5h6"/><path d="M12 2.5V5"/><path d="M8 7h8l1 2v8l-1 2H8l-1-2V9z"/><path d="M7 9h10M7 17h10"/><path d="M12 10.5c1.3 1.4 1.3 3.4 0 4.6-1.3-1.2-1.3-3.2 0-4.6z"/><path d="M9.5 21.5h5"/>',
   ),
+  // Seen from the side: two drumheads in perspective, laced together with
+  // tension cords, a waisted body, and the hooked stick it is played with.
   'Talking Drum Party': svg(
-    '<path d="M7 3.5h10"/><path d="M7 20.5h10"/><path d="M7 3.5c2.3 2.6 2.3 6.5 3 8.5-.7 2-.7 5.9-3 8.5"/><path d="M17 3.5c-2.3 2.6-2.3 6.5-3 8.5.7 2 .7 5.9 3 8.5"/><path d="M8.5 6 15.5 18M15.5 6 8.5 18"/><path d="m18.5 9 3-3"/>',
+    '<ellipse cx="11" cy="5" rx="6" ry="1.9"/><path d="M5 19c0 1.05 2.7 1.9 6 1.9s6-.85 6-1.9"/>' +
+      '<path d="M5 5c1.9 4 1.9 10 0 14M17 5c-1.9 4-1.9 10 0 14"/>' +
+      '<path d="M6.4 6.6 9 18.6 11 6.9 13 18.6 15.6 6.6" stroke-width="1.1"/>' +
+      '<path d="M7.6 12h6.8" stroke-width="2.2"/>' +
+      '<path d="M18.5 9.5c1.6-1.2 2.4-3 2-5" /><circle cx="20.4" cy="4.2" r="0.9" fill="currentColor"/>',
   ),
   'Water Pot Party': svg(
     '<path d="M9 3.5h6"/><path d="M9.5 3.5c0 2-.5 3-1.8 4C5.4 9 4.5 11.4 4.5 14c0 4 3.4 6.5 7.5 6.5s7.5-2.5 7.5-6.5c0-2.6-.9-5-3.2-6.5-1.3-1-1.8-2-1.8-4"/><path d="M6.5 12h11"/><path d="M7.5 15.5c1.5.8 3 1 4.5 1s3-.2 4.5-1"/>',

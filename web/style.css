@@ -364,6 +364,11 @@ footer p { margin: 0.3rem 0; }
 
 .bar-row { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.75rem; margin: 0.6rem 0; }
 .bar-row .label { font-weight: 500; }
+.bar-row .label.cand { display: flex; gap: 0.6rem; align-items: center; }
+.bar-row .label.cand .symbol { width: 2.4rem; height: 2.4rem; }
+.bar-row .label.cand .symbol svg { width: 1.6rem; height: 1.6rem; }
+.bar-row .label.cand strong { display: block; }
+.bar-row { align-items: center; }
 .bar-row .count { font-weight: 700; font-variant-numeric: tabular-nums; }
 .bar-track { grid-column: 1 / -1; height: 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--line) 70%, transparent); }
 .bar { height: 100%; border-radius: 999px; background: var(--accent); }
