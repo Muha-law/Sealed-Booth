@@ -30,11 +30,10 @@ appears anywhere. Say "mock" or "demo" when you name the election.
 
 **SHOW:** **Home**, still. The headline **Your vote. Sealed for life.**
 
-**SAY** [44 words]
-> In many elections, voters worry their vote can be seen or traced back to them,
-> and vote buyers ask for proof of how someone voted. Encrypted ballots don't
-> settle it either: a ballot copied today can be read the day quantum computers
-> arrive.
+**SAY** [39 words]
+> I'm Muhammad, an engineer from Nigeria. In many elections, voters fear their
+> vote can be seen or traced back to them. And encryption alone doesn't settle
+> it: a ballot copied today can be read the day quantum computers arrive.
 
 ## 0:20–0:40 · What Booth is
 
@@ -42,17 +41,17 @@ appears anywhere. Say "mock" or "demo" when you name the election.
 your phone**, **Counted only after polls close**.
 
 **SAY** [44 words]
-> Booth locks your vote on your own phone before it is sent. Nobody, not even the
-> organisers, can open it before the polls close, and only independent trustees
-> together can count it after. The lock is quantum-safe, so it stays shut against
-> outsiders.
+> Booth locks your vote on your own phone. Nobody can open it before the polls
+> close; only independent trustees together can count it. It runs on
+> QoreChain: each vote is locked with ML-KEM-1024, signed with ML-DSA-87, and the
+> trustees' keys are registered on chain.
 
 ## 0:40–1:40 · Live: thumbprint, confirm, seal, proof
 
 **0:40 · DO:** click **Cast a demo vote**. Point at **Voting as public demo
 identity #N**, then the ballot paper.
 
-**SAY** [26 words]
+**SAY** [27 words]
 > This is a mock governorship ballot: four fictional candidates, each with a
 > party symbol. No wallet needed. I'm lent a public demo identity, good for one
 > vote.
@@ -61,7 +60,7 @@ identity #N**, then the ballot paper.
 my vote**. Hold on **Check your vote** for a beat, then click **Seal and cast my
 vote** and let the five steps tick on camera.
 
-**SAY** [32 words, while it seals and sends; then let the wait run silent]
+**SAY** [33 words, while it seals and sends; then let the wait run silent]
 > I thumbprint, then confirm. Now it's signed as an eligible voter and locked
 > right here on this device, with quantum-safe encryption. Only the locked
 > version is sent. My choice never leaves this page.
@@ -70,7 +69,7 @@ vote** and let the five steps tick on camera.
 **Ballot #N — inclusion check passed** and the two matching fingerprints. Click
 **view on the explorer** for two seconds, then come back.
 
-**SAY** [30 words]
+**SAY** [29 words]
 > Sealed. The proof: my ballot number comes from my own transaction, and the
 > fingerprint stored on chain matches what my phone locked. It reveals nothing
 > about who I chose.
@@ -79,7 +78,7 @@ vote** and let the five steps tick on camera.
 far**, then the **finished test election** totals, then **How do we know it's
 honest?**
 
-**SAY** [26 words]
+**SAY** [29 words]
 > No totals for the mock election until the polls close: that is the point. This
 > finished test election shows how counting works, and why the result can be
 > trusted.
@@ -89,11 +88,11 @@ honest?**
 **DO:** click **Q-Day**. Hold on the **SIMULATION** label and read it aloud.
 Read the first line of the story. Then click **Fast-forward to 2040**.
 
-**SAY** [26 words, before the click]
+**SAY** [24 words, before the click]
 > A simulation, and it says so. It's 2040. Someone saved every locked ballot from
 > a 2027 election, and now they own a quantum computer.
 
-**SAY** [40 words, as the rows resolve]
+**SAY** [41 words, as the rows resolve]
 > On the left, ballots locked the usual way break open, names and all: Chinedu
 > voted Lantern Party. On the right, every Booth ballot stays locked. Those are
 > the encryption library's own refusal codes, because the quantum-safe half of
@@ -121,13 +120,16 @@ two are not confused.)*
 README's **Honest limitations** on GitHub.
 
 **SAY** [48 words]
-> The honest limits: Booth can't stop someone photographing their own screen, so
-> on its own it doesn't stop vote buying. And two trustees together could see how
-> people voted. It's all written down, with a transaction for every claim. Open
-> the site and seal a vote yourself.
+> Honest limits: Booth can't stop someone photographing their own screen, so on
+> its own it doesn't stop vote buying. And two trustees together could see how
+> people voted. It's written down, with a transaction for every claim. Open the
+> site and seal a vote yourself. Booth, on QoreChain.
 
 ---
 
-**Total spoken:** about 377 words over 180 s, roughly 2.1 words a second. The
-live segment (0:40–1:40) carries 114 words, about 46 s of speech, which leaves
-roughly 14 s for the confirm step, the transaction wait and the explorer detour.
+**Total spoken:** 375 words over 180 s, roughly 2.1 words a second. The live
+segment (0:40–1:40) carries 118 words, about 47 s of speech, which leaves
+roughly 13 s for the confirm step, the transaction wait and the explorer detour.
+The 0:20 block's 44 words include ML-KEM-1024 and ML-DSA-87, which take longer
+to say ("M-L-KEM ten twenty-four", "M-L-DSA eighty-seven"): about 50 spoken
+words in 20 s, the script's 2.5-a-second pace.
