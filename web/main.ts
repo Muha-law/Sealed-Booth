@@ -87,10 +87,15 @@ async function showChainStatus() {
     const proof = await read<ElectionData>(PROOF_ELECTION.contract, 'getElection', [
       PROOF_ELECTION.electionId,
     ]);
+    // pool.json is refreshed only hourly, so drop invites that have voted since.
+    const p = pool;
+    const ready = p
+      ? (await Promise.all(p.invites.map((i) => read<boolean>(p.contract, 'hasVoted', [BigInt(p.electionId), i.address])))).filter((v) => !v).length
+      : 0;
     statusLine.textContent =
       `Live from block ${block} · test election ${PROOF_ELECTION.electionId}: ` +
       `${proof.ballotCount} votes counted` +
-      (pool ? ` · demo election ${pool.electionId}: ${pool.invites.length} demo voters ready` : ' · no demo voters published');
+      (p ? ` · demo election ${p.electionId}: ${ready} demo voters ready` : ' · no demo voters published');
   } catch (err) {
     statusLine.textContent = `Could not reach ${NETWORK.evmRpc}: ${
       err instanceof Error ? err.message : String(err)
