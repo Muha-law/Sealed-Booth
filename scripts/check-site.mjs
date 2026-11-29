@@ -52,6 +52,25 @@ async function launch() {
 const browser = await launch();
 
 /**
+ * Opens explorer links the way a visitor who switched the explorer to Testnet
+ * sees them, and returns the ones that show "not found". A 200 is not enough:
+ * the explorer answers 200 for a hash it cannot find.
+ */
+async function explorerMisses(urls) {
+  const ctx = await browser.newContext();
+  await ctx.addCookies([{ name: 'qore-network', value: 'testnet', domain: 'explore.qore.network', path: '/' }]);
+  const p = await ctx.newPage();
+  const missing = [];
+  for (const u of urls) {
+    await p.goto(u).catch(() => {});
+    await p.waitForFunction(() => /Status|not found/i.test(document.body.innerText), null, { timeout: 30_000 }).catch(() => {});
+    if (!/Status/.test(await p.locator('body').innerText())) missing.push(u);
+  }
+  await ctx.close();
+  return missing;
+}
+
+/**
  * WCAG contrast of every element matching `selector`: its text colour against
  * the first opaque background found walking up the tree. Runs in the page, on
  * the computed styles the browser actually painted with.
@@ -220,6 +239,12 @@ for (const vp of VIEWPORTS) {
     if (/inclusion check passed/i.test(receipt)) note('ok', 'vote', 'inclusion check passed against the chain');
     else if (/inclusion check FAILED/i.test(receipt)) note('fail', 'vote', 'inclusion check FAILED');
     else note('warn', 'vote', 'no inclusion check line found');
+    // The receipt links the block first and swaps in the transaction once its Cosmos hash is indexed.
+    const link = page.getByRole('link', { name: /view on the explorer/ });
+    await page.waitForFunction(() => /\/tx\//.test([...document.querySelectorAll('a')].find((a) => /view on the explorer/.test(a.textContent ?? ''))?.href ?? ''), null, { timeout: 30_000 }).catch(() => {});
+    const href = (await link.getAttribute('href')) ?? '';
+    if (/\/tx\/[0-9A-F]{64}$/.test(href) && (await explorerMisses([href])).length === 0) note('ok', 'vote', 'receipt links its transaction on the explorer, and the explorer shows it');
+    else note('fail', 'vote', `receipt explorer link does not show the transaction: ${href}`);
     const doneSteps = await page.locator('.progress li.done').count();
     if (doneSteps === 5) note('ok', 'vote', 'all 5 progress steps ticked');
     else note('fail', 'vote', `${doneSteps} of 5 progress steps ticked`);
@@ -268,13 +293,10 @@ for (const vp of VIEWPORTS) {
   if (links.length === 0) note('fail', 'results', 'no explorer links');
   else {
     const hrefs = await Promise.all(links.map((l) => l.getAttribute('href')));
-    let bad = 0;
-    for (const href of hrefs.slice(0, 4)) {
-      const res = await fetch(href, { method: 'GET' }).catch(() => null);
-      if (!res || !res.ok) bad++;
-    }
-    if (bad === 0) note('ok', 'results', `${hrefs.length} explorer link(s), sampled ones all resolve`);
-    else note('fail', 'results', `${bad} explorer link(s) did not resolve`);
+    const sample = hrefs.filter((h) => /\/tx\//.test(h)).slice(0, 4);
+    const missing = await explorerMisses(sample);
+    if (missing.length === 0) note('ok', 'results', `${hrefs.length} explorer link(s); the ${sample.length} sampled open their transaction on Testnet`);
+    else note('fail', 'results', `${missing.length} explorer link(s) show "not found": ${missing.join(' ')}`);
   }
   const opened = await page.locator('#screen').innerText();
   if (/Our first test election/.test(opened) && /hedgehog/i.test(opened)) note('ok', 'results', 'the animal election sits in the technical proof as "our first test election"');
