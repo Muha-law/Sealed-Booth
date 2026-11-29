@@ -510,6 +510,11 @@ Settled since first written, kept here so the record is readable:
 - The PQC precompile IS callable from a deployed contract. The earlier
   "unreachable" finding came from an `eth_call` state override and was wrong.
 - EVM gas is charged at `max(real, limit/2)`, not always half the limit.
-- The explorer `/tx/<hash>` route renders real hashes in both the native
-  (uppercase, no prefix) and EVM (`0x`, lowercase) conventions.
+- The explorer `/tx/<hash>` route looks transactions up by their Cosmos hash
+  (uppercase, no prefix). Re-checked 2026-11-29: an EVM hash (`0x`) shows
+  "Transaction not found", so links use the Cosmos hash of the wrapping
+  MsgEthereumTx, from CometBFT `tx_search` on `ethereum_tx.ethereumTxHash`
+  (scripts/fix-explorer-links.mjs). The explorer also opens on Mainnet by
+  default (a `qore-network` cookie, no URL parameter): visitors must switch
+  it to Testnet.
 - Real gas for every Booth and Election operation is measured above.

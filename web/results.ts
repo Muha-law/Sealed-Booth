@@ -178,7 +178,7 @@ registerScreen({
       ),
       sub(`Transactions behind election ${electionId}`),
       txTable(PROOF_ELECTION.transactions),
-      el('p', { className: 'muted small' }, 'The two refusals are meant to have failed — that is the point of them. Every transaction Booth has ever sent is listed in PROOF.md in the repository.'),
+      el('p', { className: 'muted small' }, 'The two refusals are meant to have failed — that is the point of them. Every transaction Booth has ever sent is listed in PROOF.md in the repository. The explorer opens on Mainnet: switch it to Testnet, top right, to see these.'),
       sub(`Our first test election (election ${FIRST_TEST_ELECTION.electionId})`),
       el(
         'p',

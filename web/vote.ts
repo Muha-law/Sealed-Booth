@@ -17,7 +17,7 @@
 import { createWalletClient, encodeFunctionData, hexToBytes, http, toHex, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { registerScreen, type ScreenContext } from './main.ts';
-import { NETWORK, abi, client, read, txUrl, until, type ElectionData, type Pool } from './chain.ts';
+import { NETWORK, abi, client, cosmosTxHash, read, txUrl, until, type ElectionData, type Pool } from './chain.ts';
 import { el, dayMonth } from './dom.ts';
 import { ICONS, THUMBPRINT, candidate, icon, type Candidate } from './symbols.ts';
 import { castBallot } from '../src/core/ballot.ts';
@@ -375,6 +375,13 @@ function renderSealed(
     ),
   );
 
+  // The explorer finds a transaction by its Cosmos hash, not the EVM one. Link
+  // the block until the hash has been looked up, then the transaction itself.
+  const explorerLink = el('a', { href: `${NETWORK.explorer}/block/${r.block}`, target: '_blank', rel: 'noreferrer' }, 'view on the explorer ↗');
+  void cosmosTxHash(r.hash).then((h) => {
+    if (h) explorerLink.href = txUrl(h);
+  });
+
   const proof = el('details', { className: 'fold proof' });
   proof.append(
     el('summary', {}, 'See the proof'),
@@ -390,8 +397,9 @@ function renderSealed(
       el('tr', {}, el('th', {}, 'Ballot id'), el('td', {}, el('code', {}, String(r.ballotId)))),
       el('tr', {}, el('th', {}, 'Fingerprint of your locked vote'), el('td', {}, el('code', {}, r.envelopeHash))),
       el('tr', {}, el('th', {}, 'Fingerprint stored on chain'), el('td', {}, el('code', {}, r.storedHash))),
-      el('tr', {}, el('th', {}, 'Transaction'), el('td', {}, el('a', { href: txUrl(r.hash), target: '_blank', rel: 'noreferrer' }, 'view on the explorer ↗'))),
+      el('tr', {}, el('th', {}, 'Transaction'), el('td', {}, explorerLink)),
     ),
+    el('p', { className: 'muted small' }, 'The explorer opens on Mainnet: switch it to Testnet, top right, to see this transaction.'),
     el('h3', { className: 'small' }, 'What happened, step by step'),
     r.progress,
     tech,

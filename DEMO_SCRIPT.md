@@ -13,9 +13,11 @@ appears anywhere. Say "mock" or "demo" when you name the election.
 - Open the site once and let **Home** load, so the first frame is not a
   spinner. Use a desktop window, 1440×900 or larger, zoomed to 110 %. (Or film
   on a phone: every screen is designed for one first.)
+- Open https://explore.qore.network once and switch it to **Testnet** (top
+  right). It opens on Mainnet, where none of Booth's transactions exist.
 - Open these in background tabs, ready to switch to:
   - row 19 in PROOF.md, Booth.sol trustee 2 revealing its share:
-    https://explore.qore.network/tx/0x91c3225769f14e2300dc50e01791c388f8cf1e37a41b11bcf87bfda8faa55831
+    https://explore.qore.network/tx/E55392D749449AF9A2E0E96B2C6EB012092E003A40BA8BD16A60A472D6DC9354
   - the repository's PROOF.md, scrolled to the Booth.sol rows 18-20.
 - **Every take that casts a vote uses one demo identity.** 31 are allowlisted
   for the mock election and the keeper keeps 8 ready, adding more when they run

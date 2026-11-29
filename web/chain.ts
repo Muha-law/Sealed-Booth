@@ -13,6 +13,7 @@ import ELECTION_ABI from '../src/abi/Election.json';
 export const NETWORK = {
   evmChainId: 9800,
   evmRpc: 'https://evm-testnet.qore.host',
+  rpc: 'https://rpc-testnet.qore.host',
   explorer: 'https://explore.qore.network',
   chainId: 'qorechain-diana',
 } as const;
@@ -52,17 +53,20 @@ export interface Pool {
 export const PROOF_ELECTION = {
   contract: '0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2' as Hex,
   electionId: 5n,
-  /** From PROOF.md. Hardcoded because eth_getLogs only reaches 10,000 blocks back. */
+  /**
+   * From PROOF.md. Hardcoded because eth_getLogs only reaches 10,000 blocks back.
+   * Cosmos hashes, not EVM ones: the explorer looks transactions up by those.
+   */
   transactions: [
-    { label: 'election created', hash: '0x3039a84341db06d0b8f65ab78b97abfa26d7154488cc1c1cb474966e8b0204d2' },
-    { label: 'double vote refused (AlreadyVoted)', hash: '0xf2cf52dddd874d493a09650caa0d452ff03f1601ff9bc0d988d466784ec54cf6' },
-    { label: 'early tally refused (StillOpen)', hash: '0x91bf7169114e3b4a3966291c1408c2623f9ac72f92bc85c78032108ca1d6d957' },
-    { label: 'trustee 3 released its share', hash: '0x00ae72e6438abd5a7a51264fa2b528b320fe878645a77c608c8f5235eaee03b4' },
-    { label: 'trustee 1 released its share', hash: '0xf50b733145ab14edcbac01494cd01d615a2d61061477119c2ec4c718bbbb0573' },
-    { label: 'trustee 2 released its share', hash: '0xafe25f111ab749c2b96b8a90ad726de8ef9e003ef61579f8f8ccd448c296620e' },
-    { label: 'trustee 3 submitted its tally', hash: '0x5e986c315d66cd0d7ff4f9390eb352ea5355632359733f87d034e8bf1d7307c2' },
-    { label: 'trustee 1 submitted — result final', hash: '0xc63e71fefab81432c11b11e6d2e7a310b1189a7ed1ce8d34c2b4576edb8e2521' },
-    { label: 'trustee 2 submitted — matched the final result', hash: '0x5763a404748118865e772894bc6845b55c234930aceacb6cbb919a0f65b281fc' },
+    { label: 'election created', hash: '8B75D44CE071C22268157329CF45233D225CA23CCC1364A82FB8E3F12943A751' },
+    { label: 'double vote refused (AlreadyVoted)', hash: 'C4C94CE3723ADABB5AAB6C924DB95E9113D78BD42F983D48150376D4D95A45B1' },
+    { label: 'early tally refused (StillOpen)', hash: '52AE2CED6F80B6DE6E5329C9E8B4DFF4256202EDC998CDAF5A5E63AFDAE8EDDE' },
+    { label: 'trustee 3 released its share', hash: '1AC56597A75ECFDFD956881FB51F4720DD5F6B110B6E9E2F753295D6FFD5CCCE' },
+    { label: 'trustee 1 released its share', hash: '312C27A5668AD513B6442E020A82C22E57B6D93B18AD75D9E2C734C7CEC87757' },
+    { label: 'trustee 2 released its share', hash: '592EAE57D5C05D826D743384CA75703459CE434EDF029EEB4F16F60493DA05EB' },
+    { label: 'trustee 3 submitted its tally', hash: '8FE8130333C8E1720AA49479B1CFA288F882A6BD83247FFB39DE604A44AF8C20' },
+    { label: 'trustee 1 submitted — result final', hash: '9E45410229082CAC79952154207740F224F3CDD772FB6D1AEFF50F7A8810395F' },
+    { label: 'trustee 2 submitted — matched the final result', hash: '8F35552225C2412A9AAA0B0DBAD393C9B814506026EB6894619F7B8A43B4B3DE' },
   ] as { label: string; hash: string }[],
 } as const;
 
@@ -82,15 +86,16 @@ export const FIRST_TEST_ELECTION = {
    * Hardcoded rather than discovered from the event log on purpose: this node
    * caps `eth_getLogs` at a 10,000-block range, so by judging week the
    * creation and tally events will be hundreds of thousands of blocks behind
-   * the head and a log query would simply return nothing.
+   * the head and a log query would simply return nothing. Cosmos hashes, not
+   * EVM ones: the explorer looks transactions up by those.
    */
   transactions: [
-    { label: 'election created', hash: '0xc1095741beb2e4ea163541ef38e59993d689c7f1401660e99d87cdefab87877a' },
-    { label: 'double vote refused (AlreadyVoted)', hash: '0x1010853349e9e3f7ceddb6c3448ad9a290609a833d2aa54bd28685568a0e59a9' },
-    { label: 'early tally refused (StillOpen)', hash: '0xbdb95bd5666644ec77a426f20d63767bfd098b0c6f21bd89e201369824b9ed9d' },
-    { label: 'trustee 1 released its share', hash: '0xd44c583f89c6aae2ddd82706f3d03c75875ca1616838a4d0f03c04ace838b576' },
-    { label: 'trustee 1 submitted its tally', hash: '0x5d01214e5b9f6016df9ff0a100e84b483cc87ec91a903cdb5fb17ec104b5027a' },
-    { label: 'trustee 2 submitted — result final', hash: '0xb4c7d026494541de03d46363b1117ddace510452a3abf81c30a73671a926cdc6' },
+    { label: 'election created', hash: '5D53737822ED9FCE74D77DA5C89385BDA780BA4C6B78876DD3E5A64B53FB58F2' },
+    { label: 'double vote refused (AlreadyVoted)', hash: '572B22410E81119343BFB30DF5FCC7A4B54E12B771E39D37B47D4C052C726E5F' },
+    { label: 'early tally refused (StillOpen)', hash: '4F00825C342390B17E085E7943A897D7A69419A8378A047249ACBF8D0ECFB10A' },
+    { label: 'trustee 1 released its share', hash: 'D9D6B7785048819B96252A3132674987E0C51D6AAD0FC32ED130EF6CF1A7FD63' },
+    { label: 'trustee 1 submitted its tally', hash: '907EB9747AD1980913A3C00ABFEF625FB7221599082201BA4D91B5DF8D826411' },
+    { label: 'trustee 2 submitted — result final', hash: 'D432D6E25074CA6949A4919E3CC710C4247D2C2AFB98AE0BB01C31A64F2FD15D' },
   ],
 } as const;
 
@@ -130,7 +135,27 @@ export async function loadPool(): Promise<Pool | null> {
   }
 }
 
+/** An explorer link. `hash` must be the Cosmos hash: the explorer cannot find a 0x EVM hash. */
 export const txUrl = (hash: string) => `${NETWORK.explorer}/tx/${hash}`;
+
+/**
+ * The Cosmos hash of an EVM transaction, from CometBFT's index. Polls briefly,
+ * since a just-confirmed transaction can take a few seconds to be indexed.
+ */
+export async function cosmosTxHash(evmHash: string, tries = 8): Promise<string | null> {
+  const q = encodeURIComponent(`"ethereum_tx.ethereumTxHash='${evmHash.toLowerCase()}'"`);
+  for (let i = 0; i < tries; i++) {
+    try {
+      const j = await (await fetch(`${NETWORK.rpc}/tx_search?query=${q}`)).json();
+      const hit = j.result?.txs?.[0]?.hash;
+      if (typeof hit === 'string') return hit;
+    } catch {
+      // network blip: try again
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  return null;
+}
 export const addressUrl = (a: string) => `${NETWORK.explorer}/address/${a}`;
 
 /** Seconds until a timestamp, as a short human string. */
