@@ -5,8 +5,7 @@
 **Live site: https://muha-law.github.io/Sealed-Booth/**
 
 In many elections, Nigeria's included, voters fear their vote can be seen or
-traced back to them, and vote buyers demand proof of how someone voted. Booth
-seals every vote **on the voter's own phone**, so nobody, the organisers
+traced back to them. Booth seals every vote **on the voter's own phone**, so nobody, the organisers
 included, can open it before counting, and the sealed vote stays unreadable to
 outsiders even against future quantum computers.
 
