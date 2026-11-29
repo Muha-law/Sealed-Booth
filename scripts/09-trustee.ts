@@ -37,6 +37,7 @@ import {
   toHex,
   type Abi,
   type Hex,
+  type Log,
 } from 'viem';
 import { fetchKemKey } from '@qorechain/qoreseal/network';
 import { toQorAddress } from '@qorechain/evm/window';
@@ -147,7 +148,7 @@ async function send(fn: string, args: readonly unknown[]) {
   });
   const r = await client.waitForTransactionReceipt({ hash, timeout: 240_000 });
   if (r.status !== 'success') throw new Error(`${fn} reverted: ${hash}`);
-  return { hash: hash as Hex, estimate, floor, limit, gasUsed: r.gasUsed as bigint };
+  return { hash: hash as Hex, estimate, floor, limit, gasUsed: r.gasUsed as bigint, logs: r.logs as Log[] };
 }
 
 const election = (await read('getElection', [ELECTION_ID])) as {
@@ -350,7 +351,7 @@ if (alreadyReleased) {
   log(`released to all ${n} trustees — gas estimate ${sent.estimate}, floor ${sent.floor}, charged ${sent.gasUsed}`);
   recordProof({
     proves:
-      `trustee ${ME + 1} released its share to the panel on Election.sol: its own share re-sealed with QoreSeal ` +
+      `trustee ${ME + 1} released its share for election ${ELECTION_ID} to the panel on Election.sol: its own share re-sealed with QoreSeal ` +
       `once per trustee to each trustee's REGISTERED ML-KEM-1024 key, so nothing readable touches the chain. ` +
       `Sent from a process holding only trustee ${ME + 1}'s key`,
     txHash: sent.hash,
@@ -489,12 +490,23 @@ if (already !== '0x0000000000000000000000000000000000000000000000000000000000000
   log('already submitted a tally in an earlier run, skipping');
 } else {
   const sent = await send('submitTally', [ELECTION_ID, totals, countedBallotIdsHash]);
-  const status = (await read('resultStatus', [ELECTION_ID])) as [boolean, number, number];
-  log(`submitted — agreements ${status[1]}/${status[2]}, final ${status[0]}, charged ${sent.gasUsed}`);
+  // Read this tx's own events, not resultStatus afterwards: two submissions in
+  // one block would both see the post-block state and both claim "made it FINAL".
+  const events = sent.logs
+    .filter((l) => l.address.toLowerCase() === CONTRACT.toLowerCase())
+    .map((l) => decodeEventLog({ abi, data: l.data, topics: l.topics }));
+  const mine = events.find((e) => e.eventName === 'TallySubmitted')!.args as unknown as { agreements: number };
+  const madeFinal = events.some((e) => e.eventName === 'ResultFinalized');
+  const [isFinal, , needed] = (await read('resultStatus', [ELECTION_ID])) as [boolean, number, number];
+  log(`submitted — matching submission ${mine.agreements}, ${needed} needed, made final ${madeFinal}, charged ${sent.gasUsed}`);
   recordProof({
     proves:
       `trustee ${ME + 1} tallied independently in its own process and submitted totals for election ${ELECTION_ID}` +
-      (status[0] ? ` — this was the ${status[1]}th matching submission, so the result is FINAL` : ''),
+      (madeFinal
+        ? ` — matching submission ${mine.agreements} of the ${needed} needed, so this made the result FINAL`
+        : isFinal
+          ? ` — matching submission ${mine.agreements}; it agrees with the final result (${needed} needed)`
+          : ` — matching submission ${mine.agreements} of the ${needed} needed`),
     txHash: sent.hash,
     gasUsed: sent.gasUsed,
     lane: 'evm',
