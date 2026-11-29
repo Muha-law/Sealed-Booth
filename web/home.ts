@@ -31,8 +31,7 @@ registerScreen({
         el(
           'p',
           { className: 'problem' },
-          'Many voters worry that their vote can be seen or traced back to them, and ' +
-            'vote buyers ask for proof of how someone voted.',
+          'Many voters worry that their vote can be seen or traced back to them.',
         ),
         el(
           'p',
