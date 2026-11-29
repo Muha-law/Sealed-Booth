@@ -56,10 +56,10 @@ jobs:
       # Public configuration. Deliberately NOT secrets: both are on chain and
       # the Vote page publishes them anyway.
       ELECTION_CONTRACT_ADDRESS: '0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2'
-      BOOTH_DEMO_ELECTION_ID: '2'
+      BOOTH_DEMO_ELECTION_ID: '4'
       # The transaction that created it. The keeper reads the election key from
       # this receipt, because eth_getLogs here only reaches 10,000 blocks back.
-      BOOTH_DEMO_ELECTION_TX: '0x3216c2d214ef3337f0a97a2343535055a7b6ee9b998f4869e25b2af3a4bea860'
+      BOOTH_DEMO_ELECTION_TX: '0x9944fcd4d687e9aded8731d3b4a2e3cb4cd0e2025f3ba0d0d022c6ef94b0c660'
 
     steps:
       - uses: actions/checkout@v4

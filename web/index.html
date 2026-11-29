@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Booth — a secret ballot that stays secret after Q-Day</title>
+    <title>Booth — your vote, sealed for life</title>
     <meta
       name="description"
-      content="Ballots encrypted in the browser with ML-KEM-1024 and sealed to a trustee panel on QoreChain."
+      content="A demo secret ballot: every vote is sealed on the voter's own phone, so nobody can open it before the polls close — and it stays sealed against future quantum computers."
     />
     <!-- Inline so there is no second request, and no 404 in the console. -->
     <link
@@ -17,7 +17,10 @@
   </head>
   <body>
     <header>
-      <h1>Booth</h1>
+      <a class="brand" href="#/home" aria-label="Booth home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg>
+        Booth
+      </a>
       <a
         class="repo-link"
         href="https://github.com/Muha-law/Sealed-Booth"
@@ -25,7 +28,6 @@
         rel="noreferrer"
         >Source and proof ↗</a
       >
-      <p class="tagline">A secret ballot that stays secret after Q-Day.</p>
       <nav id="nav" aria-label="Screens"></nav>
     </header>
 
@@ -35,8 +37,8 @@
 
     <footer>
       <p>
-        QoreChain testnet <code>qorechain-diana</code>, EVM chain id 9800. Testnet
-        only — nothing here has value.
+        A demo on the QoreChain test network (<code>qorechain-diana</code>). The
+        election, candidates and parties are fictional, and nothing here has value.
       </p>
       <p id="chain-status" class="muted"></p>
     </footer>

@@ -126,7 +126,7 @@ for (const vp of VIEWPORTS) {
     return file;
   };
 
-  // ---------------------------------------------------- 1. Results loads first
+  // ------------------------------------------------------- 1. Home loads first
   await page.goto(URL_UNDER_TEST, { waitUntil: 'networkidle', timeout: 60_000 });
   await page.waitForTimeout(2500); // chain reads
 
@@ -135,23 +135,132 @@ for (const vp of VIEWPORTS) {
   else note('ok', 'shell', `nav: ${nav.join(' / ')}`);
 
   const activeFirst = await page.locator('#nav a.active').first().textContent();
-  if (activeFirst?.trim() === 'Results') note('ok', 'results', 'Results is the landing screen');
-  else note('fail', 'results', `landing screen is "${activeFirst}", expected Results`);
+  if (activeFirst?.trim() === 'Home') note('ok', 'home', 'Home is the landing screen');
+  else note('fail', 'home', `landing screen is "${activeFirst}", expected Home`);
 
-  const body = await page.locator('#screen').innerText();
-  if (/hedgehog/i.test(body) && /badger/i.test(body)) note('ok', 'results', 'options rendered');
-  else note('fail', 'results', 'option names missing from Results');
+  const home = await page.locator('#screen').innerText();
+  if (/Your vote\. Sealed for life\./.test(home)) note('ok', 'home', 'headline "Your vote. Sealed for life."');
+  else note('fail', 'home', 'headline missing');
+  if ((await page.locator('.steps3 li').count()) === 3) note('ok', 'home', 'three steps with icons');
+  else note('fail', 'home', 'three steps missing');
+  const primaries = await page.locator('#screen a.button:not(.secondary), #screen button:not(.secondary)').count();
+  if (primaries === 1 && (await page.locator('#screen a.button', { hasText: 'Cast a demo vote' }).isVisible())) {
+    note('ok', 'home', 'one primary button: "Cast a demo vote"');
+  } else note('fail', 'home', `${primaries} primary buttons, expected exactly "Cast a demo vote"`);
+  if (/cannot stop someone photographing/i.test(home)) note('ok', 'home', 'honest limit on vote buying stated');
+  else note('fail', 'home', 'no honest limit on vote buying');
+  if (await page.locator('header a.repo-link').isVisible()) note('ok', 'shell', '"Source and proof" link in the header');
+  else note('fail', 'shell', 'no "Source and proof" link');
+  judgeContrast('home', await contrastOf(page, '#screen .button, #screen p, #screen strong, #screen .eyebrow'), 'text and buttons');
+  console.log(`  screenshot: ${await shot('1-home')}`);
 
-  // Totals: the known result of the proof election.
-  const totalsOk = /\b3\b/.test(body) && /Final result/i.test(body);
-  if (totalsOk) note('ok', 'results', 'final result section with totals present');
-  else note('fail', 'results', 'no final result section');
+  // ------------------------------------------------------------- 2. Vote
+  await page.locator('#screen a.button', { hasText: 'Cast a demo vote' }).click();
+  await page.waitForTimeout(3500);
+  const voteText = await page.locator('#screen').innerText();
 
-  if (/Something failed|Could not reach/i.test(body)) {
-    note('fail', 'results', `error text on screen: ${body.slice(0, 160)}`);
+  if (/All demo voters are busy|Demo voters are on their way/i.test(voteText)) {
+    note('warn', 'vote', 'no demo identity available right now — cannot cast');
+    console.log(`  screenshot: ${await shot('2-vote-unavailable')}`);
+  } else if (!/demo identity/i.test(voteText)) {
+    note('fail', 'vote', `unexpected Vote content: ${voteText.slice(0, 200)}`);
+    console.log(`  screenshot: ${await shot('2-vote-broken')}`);
+  } else {
+    note('ok', 'vote', 'a demo identity was offered, and labelled as one');
+    if (/Mock Governorship Election \(demo\)/.test(voteText)) note('ok', 'vote', 'the mock governorship ballot is shown');
+    else note('fail', 'vote', 'not the mock governorship election');
+    const choices = await page.locator('.choice').count();
+    const symbols = await page.locator('.choice .symbol svg').count();
+    if (choices === 4 && symbols === 4) note('ok', 'vote', '4 candidates, each with a party symbol');
+    else note('fail', 'vote', `${choices} candidates, ${symbols} symbols`);
+    const firstChoice = await page.locator('.choice').first().boundingBox();
+    if (firstChoice && firstChoice.y + firstChoice.height <= vp.height) {
+      note('ok', 'vote', `ballot above the fold (first candidate ends at ${Math.round(firstChoice.y + firstChoice.height)}px of ${vp.height})`);
+    } else note('fail', 'vote', 'first candidate is below the fold');
+    console.log(`  screenshot: ${await shot('2-vote-ballot')}`);
+
+    // Thumbprint the second candidate, so it is a deliberate selection.
+    await page.locator('.choice').nth(1).click();
+    await page.waitForTimeout(400);
+    if (await page.locator('.choice').nth(1).locator('input').isChecked()) note('ok', 'vote', 'tapping the box thumbprints that candidate');
+    else note('fail', 'vote', 'tap did not select the candidate');
+    judgeContrast('vote', await contrastOf(page, '#screen button'), 'Review button');
+    await page.locator('button', { hasText: 'Review my vote' }).click();
+    await page.waitForTimeout(400);
+    const confirmText = await page.locator('#screen').innerText();
+    if (/Check your vote/.test(confirmText) && /Habibu Maikano/.test(confirmText)) note('ok', 'vote', 'confirm step names the chosen candidate');
+    else note('fail', 'vote', 'confirm step missing or wrong candidate');
+    judgeContrast('vote', await contrastOf(page, 'button[type=submit]'), 'cast button');
+    console.log(`  screenshot: ${await shot('3-vote-confirm')}`);
+    await page.locator('button[type=submit]').click();
+
+    // Sealing + estimate + send + receipt. Allow generously.
+    try {
+      await page.waitForSelector('text=Your vote is sealed', { timeout: 120_000 });
+      note('ok', 'vote', 'vote accepted on chain: "Your vote is sealed"');
+    } catch {
+      const status = await page.locator('#screen').innerText();
+      note('fail', 'vote', `no sealed screen after 120s. Screen says: ${status.slice(-300)}`);
+      console.log(`  screenshot: ${await shot('3-vote-failed')}`);
+    }
+    console.log(`  screenshot: ${await shot('4-vote-sealed')}`);
+
+    const proofFold = page.locator('details.proof');
+    if ((await proofFold.count()) && !(await proofFold.evaluate((d) => d.open))) note('ok', 'vote', 'receipt is inside a closed "See the proof" fold');
+    else note('fail', 'vote', 'no closed "See the proof" fold');
+    if (await proofFold.count()) await proofFold.locator('summary').first().click();
+    await page.waitForTimeout(300);
+
+    const receipt = await page.locator('#screen').innerText();
+    if (/Ballot id/i.test(receipt)) note('ok', 'vote', 'receipt shows a ballot id');
+    else note('fail', 'vote', 'receipt has no ballot id');
+    const hashMatch = /0x[0-9a-f]{64}/i.exec(receipt);
+    if (hashMatch) note('ok', 'vote', `receipt shows a ciphertext hash ${hashMatch[0].slice(0, 14)}…`);
+    else note('fail', 'vote', 'receipt has no ciphertext hash');
+    if (/inclusion check passed/i.test(receipt)) note('ok', 'vote', 'inclusion check passed against the chain');
+    else if (/inclusion check FAILED/i.test(receipt)) note('fail', 'vote', 'inclusion check FAILED');
+    else note('warn', 'vote', 'no inclusion check line found');
+    const doneSteps = await page.locator('.progress li.done').count();
+    if (doneSteps === 5) note('ok', 'vote', 'all 5 progress steps ticked');
+    else note('fail', 'vote', `${doneSteps} of 5 progress steps ticked`);
+    const tech = page.locator('details.tech');
+    if ((await tech.count()) && !(await tech.evaluate((d) => d.open)) && !/Gas limit/.test(receipt)) {
+      note('ok', 'vote', 'gas line tucked into a collapsed "Technical details"');
+    } else note('fail', 'vote', 'gas line not inside a collapsed "Technical details"');
+    console.log(`  screenshot: ${await shot('5-vote-proof')}`);
+
+    // ------------------------------------------- a second vote attempt
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.locator('#nav a', { hasText: 'Vote' }).click();
+    await page.waitForTimeout(3500);
+    const second = await page.locator('#screen').innerText();
+    if (/Something failed|undefined|NaN/i.test(second)) note('fail', 'vote', `second attempt shows an error: ${second.slice(0, 200)}`);
+    else if (/All demo voters are busy/i.test(second)) note('ok', 'vote', 'second attempt: pool exhausted, explained cleanly');
+    else if (/demo identity/i.test(second)) note('ok', 'vote', 'second attempt: a different demo identity offered');
+    else note('warn', 'vote', `second attempt unclear: ${second.slice(0, 160)}`);
   }
 
-  // Explorer links must be real and resolve.
+  // ------------------------------------------------------------- 3. Results
+  await page.locator('#nav a', { hasText: 'Results' }).click();
+  await page.waitForTimeout(3500);
+  const body = await page.locator('#screen').innerText();
+  if (/A finished test election/.test(body) && /hedgehog/i.test(body) && /3 votes/.test(body)) {
+    note('ok', 'results', 'plain totals of the finished test election (hedgehog 3 votes)');
+  } else note('fail', 'results', 'finished test election totals missing');
+  if (/Mock Governorship Election \(demo\)/.test(body) && /sealed votes so far/.test(body)) note('ok', 'results', 'live mock election: count only, no totals before close');
+  else note('fail', 'results', 'live mock election card missing');
+  if (/How do we know it.s honest\?/.test(body) && /What it doesn.t prove/.test(body)) note('ok', 'results', 'plain "How do we know it is honest?" with its limits');
+  else note('fail', 'results', 'honesty section missing');
+  const techFold = page.locator('details.fold', { hasText: 'Technical proof' });
+  if ((await techFold.count()) && !(await techFold.evaluate((d) => d.open)) && !/0x[0-9a-f]{40}/i.test(body)) {
+    note('ok', 'results', 'hashes and contract tucked into a closed "Technical proof"');
+  } else note('fail', 'results', 'technical items visible outside "Technical proof"');
+  if (/Something failed|Could not reach/i.test(body)) note('fail', 'results', `error text on screen: ${body.slice(0, 160)}`);
+  judgeContrast('results', await contrastOf(page, '#screen .button, #screen .caveat strong, #screen p'), 'text, warnings and buttons');
+  console.log(`  screenshot: ${await shot('6-results')}`);
+
+  if (await techFold.count()) await techFold.locator('summary').first().click();
+  await page.waitForTimeout(300);
   const links = await page.locator('#screen a[href^="https://explore.qore.network"]').all();
   if (links.length === 0) note('fail', 'results', 'no explorer links');
   else {
@@ -164,103 +273,7 @@ for (const vp of VIEWPORTS) {
     if (bad === 0) note('ok', 'results', `${hrefs.length} explorer link(s), sampled ones all resolve`);
     else note('fail', 'results', `${bad} explorer link(s) did not resolve`);
   }
-  if (await page.locator('#screen a.button', { hasText: 'Try voting' }).first().isVisible()) {
-    note('ok', 'results', 'intro with a "Try voting" button');
-  } else note('fail', 'results', 'no "Try voting" button');
-  if (/Proof election \((open|closed)\)/.test(body) && /Live demo election \((open|closed)\)/.test(body)) {
-    note('ok', 'results', 'headings without election numbers');
-  } else note('fail', 'results', 'headings not in the "Proof election (closed)" form');
-  if (await page.locator('#screen .panel a.button', { hasText: /^Vote$/ }).count()) {
-    note('ok', 'results', 'Vote button inside the live demo card');
-  } else note('warn', 'results', 'no Vote button in the live demo card');
-  judgeContrast('results', await contrastOf(page, '#screen .button, #screen button'), 'primary buttons');
-  judgeContrast('results', await contrastOf(page, '#screen .warn'), 'warning text');
-  if (await page.locator('header a.repo-link').isVisible()) note('ok', 'shell', '"Source and proof" link in the header');
-  else note('fail', 'shell', 'no "Source and proof" link');
-  console.log(`  screenshot: ${await shot('1-results')}`);
-
-  // ------------------------------------------------------------- 2. Vote
-  await page.locator('#nav a', { hasText: 'Vote' }).click();
-  await page.waitForTimeout(3000);
-  let voteText = await page.locator('#screen').innerText();
-
-  if (/demo pool is refilling|No demo pool published/i.test(voteText)) {
-    note('warn', 'vote', 'no demo identity available right now — cannot cast');
-    console.log(`  screenshot: ${await shot('2-vote-unavailable')}`);
-  } else if (!/demo identity/i.test(voteText)) {
-    note('fail', 'vote', `unexpected Vote content: ${voteText.slice(0, 200)}`);
-    console.log(`  screenshot: ${await shot('2-vote-broken')}`);
-  } else {
-    note('ok', 'vote', 'a demo identity was offered, and labelled as one');
-    if (await page.locator('.identity summary', { hasText: 'Why?' }).isVisible()) {
-      note('ok', 'vote', 'demo identity on one line with a "Why?" toggle');
-    } else note('fail', 'vote', 'no "Why?" toggle on the demo identity');
-    const firstChoice = await page.locator('.choice').first().boundingBox();
-    if (firstChoice && firstChoice.y + firstChoice.height <= vp.height) {
-      note('ok', 'vote', `choices above the fold (first choice ends at ${Math.round(firstChoice.y + firstChoice.height)}px of ${vp.height})`);
-    } else note('fail', 'vote', 'first choice is below the fold');
-    judgeContrast('vote', await contrastOf(page, 'button[type=submit]'), 'cast button');
-    console.log(`  screenshot: ${await shot('2-vote-ready')}`);
-
-    const choices = await page.locator('.choice').count();
-    if (choices < 2) note('fail', 'vote', `only ${choices} choice(s) rendered`);
-    else note('ok', 'vote', `${choices} choices rendered`);
-
-    // Pick the second option so it is a deliberate selection, not the default.
-    await page.locator('.choice').nth(1).click();
-    await page.locator('button[type=submit]').click();
-
-    // Sealing + estimate + send + receipt. Allow generously.
-    try {
-      await page.waitForSelector('text=Your ballot is on chain', { timeout: 120_000 });
-      note('ok', 'vote', 'ballot accepted on chain');
-    } catch {
-      const status = await page.locator('#screen').innerText();
-      note('fail', 'vote', `no receipt after 120s. Screen says: ${status.slice(-300)}`);
-      console.log(`  screenshot: ${await shot('2-vote-failed')}`);
-    }
-
-    const receipt = await page.locator('#screen').innerText();
-    if (/Ballot id/i.test(receipt)) note('ok', 'vote', 'receipt shows a ballot id');
-    else note('fail', 'vote', 'receipt has no ballot id');
-
-    const hashMatch = /0x[0-9a-f]{64}/i.exec(receipt);
-    if (hashMatch) note('ok', 'vote', `receipt shows a ciphertext hash ${hashMatch[0].slice(0, 14)}…`);
-    else note('fail', 'vote', 'receipt has no ciphertext hash');
-
-    if (/inclusion check passed/i.test(receipt)) {
-      note('ok', 'vote', 'inclusion check passed against the chain');
-    } else if (/inclusion check FAILED/i.test(receipt)) {
-      note('fail', 'vote', 'inclusion check FAILED');
-    } else {
-      note('warn', 'vote', 'no inclusion check line found');
-    }
-    const doneSteps = await page.locator('.progress li.done').count();
-    if (doneSteps === 5) note('ok', 'vote', 'all 5 progress steps ticked');
-    else note('fail', 'vote', `${doneSteps} of 5 progress steps ticked`);
-    const tech = page.locator('details.tech');
-    if ((await tech.count()) && !(await tech.evaluate((d) => d.open)) && !/Gas limit/.test(await page.locator('#screen').innerText())) {
-      note('ok', 'vote', 'gas line tucked into a collapsed "Technical details"');
-    } else note('fail', 'vote', 'gas line not inside a collapsed "Technical details"');
-    console.log(`  screenshot: ${await shot('3-vote-receipt')}`);
-
-    // ------------------------------------------- 3. a second vote attempt
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.locator('#nav a', { hasText: 'Vote' }).click();
-    await page.waitForTimeout(3500);
-    const second = await page.locator('#screen').innerText();
-
-    if (/Something failed|undefined|NaN/i.test(second)) {
-      note('fail', 'vote', `second attempt shows an error: ${second.slice(0, 200)}`);
-    } else if (/demo pool is refilling/i.test(second)) {
-      note('ok', 'vote', 'second attempt: pool exhausted, explained cleanly');
-    } else if (/demo identity/i.test(second)) {
-      note('ok', 'vote', 'second attempt: a different demo identity offered');
-    } else {
-      note('warn', 'vote', `second attempt unclear: ${second.slice(0, 160)}`);
-    }
-    console.log(`  screenshot: ${await shot('4-vote-second')}`);
-  }
+  console.log(`  screenshot: ${await shot('7-results-technical')}`);
 
   // ------------------------------------------------------------- 4. Q-Day
   await page.locator('#nav a', { hasText: 'Q-Day' }).click();
@@ -276,9 +289,11 @@ for (const vp of VIEWPORTS) {
   const rowsBefore = await page.locator('.qday-row').count();
   if (rowsBefore !== 20) note('fail', 'qday', `expected 20 ballot rows, found ${rowsBefore}`);
   else note('ok', 'qday', '20 rows: ten ballots, sealed two ways');
+  if (/It.s 2040/.test(await page.locator('#screen').innerText())) note('ok', 'qday', 'told as a story ("It is 2040...") before the button');
+  else note('fail', 'qday', 'story missing');
   judgeContrast('qday', await contrastOf(page, '.sim-badge'), 'SIMULATION badge');
   judgeContrast('qday', await contrastOf(page, '#screen button'), 'Fast-forward button');
-  console.log(`  screenshot: ${await shot('5-qday-before')}`);
+  console.log(`  screenshot: ${await shot('8-qday-before')}`);
 
   const button = page.locator('button', { hasText: 'Fast-forward to 2040' });
   if (!(await button.isVisible())) {
@@ -297,7 +312,7 @@ for (const vp of VIEWPORTS) {
     else note('fail', 'qday', `only ${held} of 10 Booth ballots held`);
 
     const qdayText = await page.locator('#screen').innerText();
-    const name = /Ada Lovelace|Grace Hopper|Alan Turing/.exec(qdayText);
+    const name = /Chinedu O\.|Aisha B\.|Tunde A\./.exec(qdayText);
     if (name) note('ok', 'qday', `a voter name is now exposed on the left: ${name[0]}`);
     else note('fail', 'qday', 'no voter name revealed — the attack did not land');
 
@@ -309,8 +324,8 @@ for (const vp of VIEWPORTS) {
     const verdictClass = await page.locator('#screen .actions + p').getAttribute('class');
     if (verdictClass === 'verdict') note('ok', 'qday', 'result line is neutral, not green');
     else note('fail', 'qday', `result line class is "${verdictClass}"`);
-    judgeContrast('qday', await contrastOf(page, '#screen .warn'), 'warning text');
-    console.log(`  screenshot: ${await shot('6-qday-after')}`);
+    judgeContrast('qday', await contrastOf(page, '#screen .caveat strong, #screen .story p, #screen .verdict'), 'story, verdict and caveat text');
+    console.log(`  screenshot: ${await shot('9-qday-after')}`);
 
     const reset = page.locator('#screen button', { hasText: 'Reset' });
     if (!(await reset.isVisible())) {
@@ -324,7 +339,7 @@ for (const vp of VIEWPORTS) {
       if (sealedAgain === 20 && brokenAgain === 0 && ffEnabled) {
         note('ok', 'qday', 'Reset restores 20 sealed ballots and re-arms the run, no reload');
       } else note('fail', 'qday', `after Reset: ${sealedAgain} sealed, ${brokenAgain} broken, fast-forward ${ffEnabled ? 'on' : 'off'}`);
-      console.log(`  screenshot: ${await shot('7-qday-reset')}`);
+      console.log(`  screenshot: ${await shot('10-qday-reset')}`);
     }
   }
 
@@ -354,16 +369,23 @@ for (const vp of VIEWPORTS) {
   };
   await page.goto(URL_UNDER_TEST, { waitUntil: 'networkidle', timeout: 60_000 });
   await page.waitForTimeout(2500);
-  judgeContrast('dark', await contrastOf(page, '#screen .button, #screen button, #screen .warn'), 'Results buttons and warnings');
-  console.log(`  screenshot: ${await shot('1-results')}`);
+  judgeContrast('dark', await contrastOf(page, '#screen .button, #screen p, #screen strong'), 'Home text and button');
+  console.log(`  screenshot: ${await shot('1-home')}`);
   await page.locator('#nav a', { hasText: 'Vote' }).click();
-  await page.waitForTimeout(3000);
-  judgeContrast('dark', await contrastOf(page, 'button[type=submit]'), 'cast button');
-  console.log(`  screenshot: ${await shot('2-vote-ready')}`);
+  await page.waitForTimeout(3500);
+  if (await page.locator('.choice').count()) {
+    await page.locator('.choice').nth(1).click();
+    judgeContrast('dark', await contrastOf(page, '#screen button, .who strong, .who span'), 'ballot text and Review button');
+  }
+  console.log(`  screenshot: ${await shot('2-vote-ballot')}`);
+  await page.locator('#nav a', { hasText: 'Results' }).click();
+  await page.waitForTimeout(3500);
+  judgeContrast('dark', await contrastOf(page, '#screen .button, #screen p, #screen .caveat strong'), 'Results text and warnings');
+  console.log(`  screenshot: ${await shot('6-results')}`);
   await page.locator('#nav a', { hasText: 'Q-Day' }).click();
   await page.waitForTimeout(2500);
   judgeContrast('dark', await contrastOf(page, '.sim-badge, #screen button'), 'SIMULATION badge and button');
-  console.log(`  screenshot: ${await shot('5-qday-before')}`);
+  console.log(`  screenshot: ${await shot('8-qday-before')}`);
   await context.close();
 }
 

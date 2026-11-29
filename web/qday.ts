@@ -11,6 +11,7 @@
  * error code it returns is printed next to each row.
  */
 import { registerScreen, type ScreenContext } from './main.ts';
+import { el, wait } from './dom.ts';
 import {
   attackClassical,
   attackPostQuantum,
@@ -20,30 +21,19 @@ import {
   type Simulation,
 } from '../src/core/qday.ts';
 
+/** Fictional voters (first name, initial) in the fictional 2027 race. */
 const VOTERS = [
-  { name: 'Ada Lovelace', choice: 'hedgehog' },
-  { name: 'Grace Hopper', choice: 'badger' },
-  { name: 'Alan Turing', choice: 'otter' },
-  { name: 'Katherine Johnson', choice: 'hedgehog' },
-  { name: 'Joan Clarke', choice: 'badger' },
-  { name: 'Edsger Dijkstra', choice: 'hedgehog' },
-  { name: 'Barbara Liskov', choice: 'otter' },
-  { name: 'Tony Hoare', choice: 'hedgehog' },
-  { name: 'Radia Perlman', choice: 'badger' },
-  { name: 'Leslie Lamport', choice: 'otter' },
+  { name: 'Chinedu O.', choice: 'Lantern Party' },
+  { name: 'Aisha B.', choice: 'Talking Drum Party' },
+  { name: 'Tunde A.', choice: 'Water Pot Party' },
+  { name: 'Ebiere T.', choice: 'Canoe Party' },
+  { name: 'Zainab M.', choice: 'Lantern Party' },
+  { name: 'Emeka N.', choice: 'Talking Drum Party' },
+  { name: 'Funmilayo K.', choice: 'Canoe Party' },
+  { name: 'Yakubu S.', choice: 'Water Pot Party' },
+  { name: 'Terver A.', choice: 'Lantern Party' },
+  { name: 'Kemi D.', choice: 'Talking Drum Party' },
 ];
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> = {},
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 registerScreen({
   id: 'qday',
@@ -63,21 +53,31 @@ async function renderQday(mount: HTMLElement) {
     mount.innerHTML = '';
 
     mount.append(
-      el('h2', {}, 'Q-Day'),
+      el('h2', {}, 'Q-Day: what happens when quantum computers arrive?'),
+      el('p', { className: 'sim-badge' }, 'SIMULATION — no real election is involved, and no quantum computer exists'),
       el(
-        'p',
-        { className: 'sim-badge' },
-        'SIMULATION — no real election is involved, and no quantum computer exists',
+        'div',
+        { className: 'story' },
+        el(
+          'p',
+          {},
+          'It’s 2040. Someone saved every encrypted ballot from a 2027 election. That was easy: ' +
+            'on a blockchain, the locked ballots are public for anyone to copy and keep.',
+        ),
+        el(
+          'p',
+          {},
+          'Now they have a quantum computer — a new kind of computer that can break the locks most ' +
+            'systems use today. They want to know how each person voted.',
+        ),
+        el(
+          'p',
+          {},
+          'Below are ten voters’ ballots, locked two ways. On the left, the way most encrypted ' +
+            'systems lock data today. On the right, the way Booth locks every vote.',
+        ),
       ),
-      el(
-        'p',
-        { className: 'muted' },
-        'Ten people vote. Their ballots are sealed twice over: once the way ' +
-          'encrypted ballots are protected today, and once the way Booth does it. ' +
-          'Then a quantum adversary arrives and is simply handed the classical ' +
-          'private keys, because that is what a quantum computer buys you.',
-      ),
-      el('p', { className: 'loading', id: 'qday-building' }, 'Sealing twenty ballots…'),
+      el('p', { className: 'loading', id: 'qday-building' }, 'Locking twenty ballots…'),
     );
 
     // 300ms of real ML-KEM-1024 and X25519 work. Yield first so the message paints.
@@ -100,20 +100,20 @@ async function renderQday(mount: HTMLElement) {
     const right = el('div', { className: 'qday-col' });
 
     left.append(
-      el('h3', {}, 'Today’s encrypted ballot'),
-      el('p', { className: 'muted' }, 'X25519 + ChaCha20-Poly1305'),
+      el('h3', {}, 'Locked the usual way'),
+      el('p', { className: 'muted small' }, 'Today’s common encryption (X25519 + ChaCha20-Poly1305)'),
     );
     right.append(
-      el('h3', {}, 'Booth’s ballot'),
-      el('p', { className: 'muted' }, 'ML-KEM-1024 + X25519, combined through SHA3-256'),
+      el('h3', {}, 'Locked the Booth way'),
+      el('p', { className: 'muted small' }, 'Quantum-safe ML-KEM-1024, combined with X25519'),
     );
 
     const leftRows: HTMLElement[] = [];
     const rightRows: HTMLElement[] = [];
 
     sim.ballots.forEach((ballot) => {
-      const l = el('div', { className: 'qday-row sealed' }, el('span', {}, '🔒 sealed ballot'));
-      const r = el('div', { className: 'qday-row sealed' }, el('span', {}, '🔒 sealed ballot'));
+      const l = el('div', { className: 'qday-row sealed' }, el('span', {}, '🔒 locked ballot'));
+      const r = el('div', { className: 'qday-row sealed' }, el('span', {}, '🔒 locked ballot'));
       leftRows.push(l);
       rightRows.push(r);
       left.append(l);
@@ -128,7 +128,7 @@ async function renderQday(mount: HTMLElement) {
       button.disabled = true;
       verdict.className = 'warn';
       verdict.textContent =
-        'The adversary is handed the X25519 private keys for both ballot boxes…';
+        'The quantum computer breaks the classical (X25519) keys for both ballot boxes…';
       await wait(500);
 
       let broken = 0;
@@ -164,7 +164,7 @@ async function renderQday(mount: HTMLElement) {
         } else {
           row.className = 'qday-row held';
           row.replaceChildren(
-            el('span', {}, '🔒 still sealed'),
+            el('span', {}, '🔒 still locked'),
             el('code', {}, result.code),
           );
           held++;
@@ -176,38 +176,41 @@ async function renderQday(mount: HTMLElement) {
       // Neutral, not green: half of this line is ten voters losing their secrecy.
       verdict.className = held === sim.ballots.length ? 'verdict' : 'error';
       verdict.textContent =
-        `${broken} of ${sim.ballots.length} ballots on the left are now public, with names attached. ` +
-        `${held} of ${sim.ballots.length} on the right are still sealed.`;
+        `${broken} of ${sim.ballots.length} voters on the left are exposed, names and all. ` +
+        `${held} of ${sim.ballots.length} on the right are still locked.`;
 
       await wait(400);
       mount.append(
         el(
           'div',
           { className: 'panel' },
-          el('h3', {}, 'Why the right-hand column held'),
+          el('h3', {}, 'Why the Booth side held'),
           el(
             'p',
             { className: 'muted' },
-            'QoreSeal’s hybrid mode derives its key from SHA3-256 over BOTH the ' +
-              'ML-KEM-1024 shared secret and the X25519 one. The adversary has the ' +
-              'X25519 half and the ML-KEM public key — which was on chain all along ' +
-              '— but not the ML-KEM secret. Half a shared secret derives nothing.',
+            'Booth’s lock needs two keys at once: an ordinary one and a quantum-safe one ' +
+              '(ML-KEM-1024). A quantum computer can rebuild the ordinary key, but not the ' +
+              'quantum-safe one, and half a key opens nothing.',
           ),
           el(
             'p',
-            { className: 'muted' },
-            'The refusals above are QoreSeal’s own error codes, not labels this page ' +
-              'chose. And the ballots are real: with the correct key they open to ',
+            { className: 'muted small' },
+            'The codes on the right are the encryption library’s own refusal messages, not ' +
+              'labels this page made up. And the ballots are real: with the right key they open to ',
             el('code', {}, openWithRealKey(sim.ballots[0]!.postQuantum, sim)),
             '.',
           ),
           el(
-            'p',
-            { className: 'warn' },
-            'What this does not claim: Booth’s ballot secrecy still rests on its ' +
-              'trustees. Any k of them can open every ballot today, quantum computer ' +
-              'or not. Q-Day is about the ciphertext on chain outliving the maths ' +
-              'that protected it — not about trusting nobody.',
+            'div',
+            { className: 'caveat' },
+            el(
+              'p',
+              { className: 'muted' },
+              el('strong', {}, 'What this does not claim. '),
+              'Booth still relies on its trustees: any 2 of the 3, together, can open ballots ' +
+                'after the polls close, quantum computer or not. Q-Day is about the locked votes ' +
+                'on the blockchain outliving today’s encryption — not about trusting nobody.',
+            ),
           ),
         ),
       );

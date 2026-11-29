@@ -872,3 +872,73 @@ it fired, in two ways:
   headed `| # |`. Row 71 was moved into place, and a test write put the next
   row at 72 in the right table (then removed).
 
+
+## 2026-11-27 — Task 14: UI polish from a judge's review
+
+**What I asked**
+
+Ten fixes: white text on primary buttons with WCAG AA contrast, a darker amber,
+an intro and "Try voting" on Results, headings without election numbers, live
+progress steps while casting, a Q-Day Reset, gas in a collapsed section, a
+one-line demo identity on phones, a "Source and proof" link, a neutral Q-Day
+result line. Then a phone layout fix, and a code freeze.
+
+**What it did, and what it caught**
+
+- Measured every pair before changing colours. Light-mode buttons were 2.88:1
+  and the amber 1.57:1; the light-mode error red (2.77:1) failed too, though
+  not reported, and was fixed with them.
+- The progress steps tick when each step really completes. Signing and sealing
+  happen in one call (the signature is sealed inside), so they tick together
+  rather than faking a sequence.
+- `check-site.mjs` now measures contrast from the painted page, in both themes.
+
+## 2026-11-28 — Task 15: the 4-hourly keeper ran every 8-10 hours
+
+**What I found when asked to check the schedule**
+
+GitHub ran the `0 */4 * * *` schedule only every 8-10 hours, so the ~6 h 56 m
+authorisation windows lapsed three times, for 1 h 45 m to 3 h 20 m each.
+
+**What I asked**
+
+Hourly at an odd minute, and reopen a window only when it has under 3 hours
+left or is dead, so a run with nothing to do costs nothing; log every skip.
+
+**What it did**
+
+Cron `17 * * * *`; reopen below 7,500 blocks (~3 h at the measured 1.44 s per
+block); healthy windows logged as skipped with their time left. Opening a
+window is paid from the demo identity's own balance; the relayer pays only for
+top-ups and new identities. Estimated at about 2.3-2.6 QOR a day to 20 Dec,
+against a relayer balance of about 115 QOR.
+
+## 2026-11-29 — Task 16: redesign around Nigerian elections
+
+**What I asked**
+
+A full redesign so a judge understands Booth in ten seconds, told through
+Nigerian elections: fear of a vote being seen or traced, and vote buyers
+demanding proof. Fictional candidates and parties, a ballot-paper look with a
+thumbprint, plain language, mobile first, and a new on-chain demo election.
+
+**Decisions the AI pushed back on or added**
+
+- **The claim was narrowed to what is true.** "Nobody can see your vote" holds
+  before counting; after it, any 2 of 3 trustees together can open ballots, and
+  a voter can still photograph their own screen. Home, Results, Q-Day and the
+  README all say so. Booth is never said to stop vote buying.
+- **Names and parties were checked, not invented blind.** Searches against the
+  21 parties on INEC's register and current politicians replaced two first-pick
+  names that matched real people (an aide to a federal minister, and a
+  one-letter variant of a PDP politician) and a prominent Rivers State surname.
+  Symbols avoid the ones confirmed taken (broom, umbrella, cockerel, cassava,
+  boot, maize).
+- **Symbols never go on chain.** Each option is the plain string
+  `Name (Party)`, which is what a voter seals; the page draws the symbol.
+- The new election allowlists invites 0-30 contiguously, because the keeper
+  scans from index 0; the first attempt to allowlist 0-40 failed loudly because
+  only 0-30 had registered keys.
+
+**Verified:** PROOF.md row 72 (election 4 created); the keeper opened 8 windows
+for it; one `check-site.mjs` run on the live site (see the commit).

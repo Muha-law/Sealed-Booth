@@ -86,6 +86,7 @@ receipts have no such floor and are real execution gas. Both are measured in
 | 69 | trustee 3 tallied independently in its own process and submitted totals for election 3 — this was the 3th matching submission, so the result is FINAL *(evm)* | `0x5a327756…6bc8f6f4` | gas 163,200 | [explorer](https://explore.qore.network/tx/0x5a327756b45f2cbca1049233bf0cb270eb255f062a117672054c29b56bc8f6f4) |
 | 70 | a ballot cast through the browser Vote path: sealed with ML-KEM-1024 and signed with ML-DSA-87 entirely client-side by src/core/ballot.ts, sent from a pre-provisioned demo identity, 6,387 bytes of ciphertext, inclusion verified against ballotHash() *(evm)* | `0x1b89e560…8b0e4ae6` | gas 257,200 | [explorer](https://explore.qore.network/tx/0x1b89e5609f7f1c9e4c2354cdcbec893f2f0c26df1073bc8084cd19a78b0e4ae6) |
 | 71 | the keeper extended the demo pool from the master mnemonic: it funded invite 30, registered its ML-DSA-87 key, reopened the relayer's expired EVM window, and allowlisted the invite with addVoters while election 2 is open (31 allowlisted, 22 unvoted after). First live run of the extension path *(evm)* | `0x68f335ee…2b649658` | gas 52,634 | [explorer](https://explore.qore.network/tx/0x68f335eea393854ce34df9112f5924b38af49bc5cd15cd5d4e0129522b649658) |
+| 72 | "Mock Governorship Election (demo)" opened as election 4 on Election.sol until 20 Dec 2026: 4 fictional candidates, 31 pre-registered demo invites on the allowlist, sealed to the same 3 trustees at 2 of 3. Replaces election 2 as the live demo *(evm)* | `0x9944fcd4…94b0c660` | gas 1,569,743 | [explorer](https://explore.qore.network/tx/0x9944fcd4d687e9aded8731d3b4a2e3cb4cd0e2025f3ba0d0d022c6ef94b0c660) |
 
 ## Gas: what is actually consumed
 
@@ -216,7 +217,8 @@ Everything the README cites as current lives here.
 | Election | What | Rows |
 |---|---|---|
 | 1 | three-process trustee tally, 5 of 5 counted: hedgehog 3, badger 1, otter 1 | 51-59 |
-| 2 | **live demo**, 30 single-use invite voters, open until 20 Dec 2026 | 60, 70 |
+| 2 | former live demo (animal question), superseded by election 4 on 2026-11-29; still open until 20 Dec, no longer kept votable | 60, 70 |
+| 4 | **live demo**: *Mock Governorship Election (demo)*, 4 fictional candidates, 31 single-use invite voters, open until 20 Dec 2026 | 72 |
 | 3 | **the proof election**: ballots carry an ML-DSA-87 signature sealed inside the envelope, verified at tally against the PQC registry; three separate trustee processes, each reporting *counted 5 of 5, no ballots rejected*: hedgehog 3, badger 1, otter 1 | 61-69 |
 
 Election 2 here is **not** Booth.sol election 2 (rows 14-20, contract

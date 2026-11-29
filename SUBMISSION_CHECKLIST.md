@@ -35,7 +35,7 @@ https://explore.qore.network.
 
 | What | Address | PROOF.md |
 |---|---|---|
-| **Election.sol, current**: proof election 3, live demo election 2 | `0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2` | row 50 |
+| **Election.sol, current**: finished test election 3, live demo election 4 (mock governorship) | `0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2` | row 50 |
 | Election.sol, previous deployment (first with `releaseShare`) | `0x9c9342a166835214f0f9a0c78eba790cc7340255` | row 39 |
 | Election.sol, first deployment (election 5, `TallyMismatch`) | `0x8a90db2f3f2192f94a1376c2b51f34f0628b1110` | row 22 |
 | Booth.sol, v1, superseded (its election 2 is permanently readable) | `0x3270076bad2329ea3dcf6a43ac4bd40f4aa2b829` | row 12 |

@@ -58,6 +58,7 @@ function renderNav() {
 async function route() {
   renderNav();
   const screen = screens.find((s) => s.id === currentId());
+  window.scrollTo(0, 0);
   if (!screen) {
     mount.innerHTML = '<p class="error">No screens are registered.</p>';
     return;
@@ -87,9 +88,9 @@ async function showChainStatus() {
       PROOF_ELECTION.electionId,
     ]);
     statusLine.textContent =
-      `block ${block} · proof election ${PROOF_ELECTION.electionId}: ` +
-      `${proof.ballotCount} ballots, ${proof.releasedCount}/${proof.trusteeCount} shares released` +
-      (pool ? ` · demo pool ${pool.invites.length} ready` : ' · no demo pool published');
+      `Live from block ${block} · test election ${PROOF_ELECTION.electionId}: ` +
+      `${proof.ballotCount} votes counted` +
+      (pool ? ` · demo election ${pool.electionId}: ${pool.invites.length} demo voters ready` : ' · no demo voters published');
   } catch (err) {
     statusLine.textContent = `Could not reach ${NETWORK.evmRpc}: ${
       err instanceof Error ? err.message : String(err)
@@ -106,8 +107,9 @@ async function boot() {
   // landing screen — depend on which chunk happens to arrive first. That is
   // fine on a warm cache and wrong on a cold one, which is what a first-time
   // visitor gets: it showed Vote instead of Results.
-  await import('./results.ts');
+  await import('./home.ts');
   await import('./vote.ts');
+  await import('./results.ts');
   await import('./qday.ts');
   window.addEventListener('hashchange', route);
   await route();

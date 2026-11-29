@@ -1,26 +1,43 @@
-# Booth — a secret ballot that stays secret after Q-Day
+# Booth — your vote, sealed for life
 
 [![test](https://github.com/Muha-law/Sealed-Booth/actions/workflows/test.yml/badge.svg)](https://github.com/Muha-law/Sealed-Booth/actions/workflows/test.yml)
 
 **Live site: https://muha-law.github.io/Sealed-Booth/**
 
+In many elections, Nigeria's included, voters fear their vote can be seen or
+traced back to them, and vote buyers demand proof of how someone voted. Booth
+seals every vote **on the voter's own phone**, so nobody, the organisers
+included, can open it before counting, and the sealed vote stays unreadable to
+outsiders even against future quantum computers.
+
+What Booth does **not** claim: it does not stop vote buying or coercion on its
+own (a voter can still photograph their own screen), and after the polls close
+any 2 of its 3 trustees, together, can open the ballots. The claim is narrow and
+true: nobody can see your vote before counting, and nobody outside the trustee
+panel ever can.
+
+The demo is a **Mock Governorship Election** with four fictional candidates and
+invented parties. No real party, politician or INEC mark is used.
+
 ### Try it in 60 seconds
 
-1. **Open the site.** It lands on **Results**: the proof election (#3), tallied
-   by three separate trustee processes, with its final result and explorer
-   links to the key transactions behind it.
-2. **Click Try voting**, pick an option, press **Seal and cast my ballot**. Your
-   choice is sealed with ML-KEM-1024 and signed with ML-DSA-87 in your own tab,
-   then sent from a pre-provisioned demo identity. The receipt shows
-   **Ballot #N — inclusion check passed**, read back from contract storage,
-   with an explorer link to your transaction.
-3. **Click Q-Day**, press **Fast-forward to 2040**. Ten ballots sealed the
-   classical way break open, voter names and all. The same ten sealed by Booth
-   stay shut. It is a labelled simulation; the refusals are QoreSeal's own
-   error codes.
+1. **Open the site.** **Home** says what Booth does in one screen: *Your vote.
+   Sealed for life.*, three steps, one button.
+2. **Click Cast a demo vote.** Tap the thumbprint box beside a candidate, press
+   **Review my vote**, then **Seal and cast my vote**. Five plain-language steps
+   tick as your vote is signed (ML-DSA-87) and locked (ML-KEM-1024) in your own
+   tab, sent from a pre-provisioned demo identity, confirmed, and checked. Then
+   **Your vote is sealed**; **See the proof** shows **Ballot #N — inclusion
+   check passed**, read back from contract storage, with an explorer link.
+3. **Click Results**, then **Q-Day.** Results shows the mock election's sealed
+   count (no totals before the close), the totals of a finished test election,
+   and *How do we know it's honest?* in plain words, with the technical proof
+   folded underneath. Q-Day tells the 2040 story and breaks ten classical
+   ballots open while the same ten sealed by Booth stay shut. It is a labelled
+   simulation; the refusals are QoreSeal's own error codes.
 
-No wallet, no faucet, no install. Results, ballot counts and your receipt are
-read live from the contract.
+No wallet, no faucet, no install. Counts and your receipt are read live from the
+contract.
 
 ---
 
@@ -36,7 +53,8 @@ counted.
 | | |
 |---|---|
 | Election contract | [`0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2`](https://explore.qore.network/address/0xb7d52d7934c5c26a9a8fa623ce3669c5def336e2) |
-| Proof election | #3 — signed ballots, tallied by **three separate trustee processes**, all reporting *counted 5 of 5, no ballots rejected* |
+| Live demo | #4 — *Mock Governorship Election (demo)*, open until 20 Dec 2026 (PROOF.md row 72) |
+| Finished test election | #3 — signed ballots, tallied by **three separate trustee processes**, all reporting *counted 5 of 5, no ballots rejected* |
 | Result | hedgehog 3, badger 1, otter 1 |
 | Live demo | Election.sol #2, open until 20 Dec — cast a real sealed ballot in the browser |
 | Transaction record | [PROOF.md](PROOF.md) — 70 rows, every claim with its tx |
@@ -178,7 +196,7 @@ election ML-KEM-1024 decapsulation key**, and it matches the `electionKeyHash`
 the contract had stored. Because `Booth.BallotCast` also *indexes the voter
 address*, anybody can now decrypt every ballot in Booth.sol election 2
 (contract `0x3270…`) **and** attribute each choice to the voter who cast it.
-This is not the live demo, which is election 2 on Election.sol `0xb7d5…`.
+This is not the live demo, which is election 4 on Election.sol `0xb7d5…`.
 
 The three transactions that did it:
 
@@ -199,6 +217,10 @@ deliberately, with the alternative sitting in [`legacy/`](legacy/) as evidence.
 
 ## Honest limitations
 
+- **Booth does not stop vote buying or coercion on its own.** Nobody can read a
+  sealed vote, but a voter can still photograph their own screen as "proof" for
+  a buyer. Receipt-freeness (making such proof impossible to produce) is a
+  harder problem that Booth does not solve; the site says so on Home.
 - **Any trustee who collects k shares can see who voted what.** This is the
   sharpest limit in Booth. `releaseShare` means shares travel as ciphertext
   rather than being published, so the *public* can no longer open ballots — but

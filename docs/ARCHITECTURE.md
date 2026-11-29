@@ -29,7 +29,7 @@ linked to the voter who cast it. This was verified, not assumed: reading
 recombine to the 3,168-byte election secret key, and it matches the
 `electionKeyHash` the contract stored. **Election 2 on Booth.sol (`0x3270…`)
 has no ballot secrecy and cannot regain it.** This is unrelated to the live
-demo, which is election 2 on Election.sol (`0xb7d5…`).
+demo, which is election 4 on Election.sol (`0xb7d5…`).
 
 Election.sol fixes this: trustees decrypt off chain and submit only **totals**.
 No share and no election key ever reaches the chain, so only the trustees can
@@ -214,7 +214,7 @@ stateful, so they decline a caller with no real Cosmos account. A deployed probe
 `false` for one flipped bit, about **290,438 gas** per verification.
 
 So the on-chain ML-DSA-87 check **is** available, and the design is weaker than
-it needs to be. What runs on chain today (election 2) is the two-signature
+it needs to be. What runs on chain today (elections 2 and 4) is the two-signature
 version above; moving the ML-DSA-87 check into `castBallot` is a small contract
 change, a redeploy and a re-run, and it would make admission itself
 post-quantum. See "Open decision" below.
@@ -257,9 +257,14 @@ charge is `max(real, limit / 2)`).
 
 ## Screens
 
-Results (the landing screen) · Vote · Q-Day. No landing page, no accounts
-system. Elections are created by script (`scripts/10-run-election-v2.ts`,
-`scripts/12-provision-invites.ts`), not from the page.
+Home (the landing screen) · Vote · Results · Q-Day. Mobile first, plain
+language first; every technical detail sits in a fold (*See the proof*,
+*Technical proof*). No accounts system. Elections are created by script
+(`scripts/10-run-election-v2.ts`, `scripts/12-provision-invites.ts`,
+`scripts/13-mock-governorship.ts`), not from the page. The live demo is the
+fictional *Mock Governorship Election (demo)*, election 4; each ballot option is
+the plain string `Name (Party)`, and the party symbols are drawn by the page
+(`web/symbols.ts`), never stored on chain.
 
 ## The keeper: keeping the demo votable on GitHub Actions
 
