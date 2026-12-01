@@ -942,3 +942,48 @@ thumbprint, plain language, mobile first, and a new on-chain demo election.
 
 **Verified:** PROOF.md row 72 (election 4 created); the keeper opened 8 windows
 for it; one `check-site.mjs` run on the live site (see the commit).
+
+## 2026-12-01 — Task 17: the demo video
+
+**Asked:** make the demo video with AI narration, captions and background
+music, without changing the site (code freeze).
+
+**What Claude Code did:**
+- `scripts/record-demo.mjs` (written 29 Nov) recorded one clip per
+  DEMO_SCRIPT.md segment from the live site at 1920×1080 with Playwright, using
+  Chrome's own screencast encoded with x264 and a drawn cursor. It casts
+  **exactly one** real ballot (ballot #7, election 4, 29 Nov) and writes
+  `cast.json`, so a second take cannot cast again by accident. The 29 Nov clips
+  were reused; re-recording would have cast a second ballot.
+- DEMO_SCRIPT.md's SAY blocks were rewritten for a narrator who is not
+  Muhammad: "This is Booth, built by Muhammad, an engineer from Nigeria", and
+  "You thumbprint" instead of "I thumbprint". The honest limits stay and the
+  script ends "Booth, on QoreChain."
+- `scripts/make-video.py` builds `~/booth-video/booth-demo.mp4`:
+  - **Narration:** edge-tts, voice `en-NG-AbeoNeural` (Nigerian English), one
+    file per sentence at −8 % rate with 0.45 s pauses. ML-KEM-1024 and
+    ML-DSA-87 are spelled out so they are pronounced, not guessed.
+  - **Timing:** each SAY block gets the part of its clip where its DO steps
+    happen, cut points read off 1 fps contact sheets. Every piece plays at one
+    shared speed-up (×1.27) and is never shorter than its narration. Short
+    pieces hold their last frame, so no step is cut.
+  - **Captions:** burned in from the narration text, 64 px Arial on a dark box,
+    at most about 64 characters per cue.
+  - **Music:** a synthesised ambient pad (two slow alternating chords of
+    detuned sines), so there is no copyright question; no track had been
+    supplied. It sits about 22 dB under the voice, about 30 dB under it while
+    the narrator speaks and about 14 dB under it on the cards, with fades at
+    both ends.
+  - **Cards:** a 3 s title card and a 4 s end card with the site and repo URLs
+    and "Narration is AI-generated". The whole video is loudness-normalised to
+    −16 LUFS.
+- Bugs it hit in its own build: a 12,000-tap `np.convolve` stalled the build
+  for over 10 minutes (replaced by a cumulative-sum moving average). Chrome's
+  JPEG frames decode as full-range video, so after concatenation the cards
+  shifted colour (now forced to TV range).
+
+**Verified:** a frame every 10 s. Captions are readable and fully on screen,
+the vote reaches "Your vote is sealed" with the proof open, and the Q-Day
+reveal is shown. Measured on the mix: voice about −21 dBFS, music alone
+between lines about −41 to −46 dBFS. Integrated loudness −16.3 LUFS. Length
+2:53 (173.2 s). The video file is not in the repo.

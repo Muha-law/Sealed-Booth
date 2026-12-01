@@ -1,7 +1,7 @@
 # Demo script — 3 minutes
 
 Site: https://muha-law.github.io/Sealed-Booth/
-Pace: about 2.5 words a second. Each SAY block is sized to its slot; the word
+Narrator: AI voice (edge-tts, en-NG-AbeoNeural), not Muhammad. Pace: about 2.5 words a second. Each SAY block is sized to its slot; the word
 count is in brackets. Labels in **bold** are exactly what appears on screen.
 
 The story is a **fictional** Nigerian governorship election. Candidates,
@@ -32,8 +32,8 @@ appears anywhere. Say "mock" or "demo" when you name the election.
 
 **SHOW:** **Home**, still. The headline **Your vote. Sealed for life.**
 
-**SAY** [39 words]
-> I'm Muhammad, an engineer from Nigeria. In many elections, voters fear their
+**SAY** [42 words]
+> This is Booth, built by Muhammad, an engineer from Nigeria. In many elections, voters fear their
 > vote can be seen or traced back to them. And encryption alone doesn't settle
 > it: a ballot copied today can be read the day quantum computers arrive.
 
@@ -55,26 +55,26 @@ identity #N**, then the ballot paper.
 
 **SAY** [27 words]
 > This is a mock governorship ballot: four fictional candidates, each with a
-> party symbol. No wallet needed. I'm lent a public demo identity, good for one
-> vote.
+> party symbol. No wallet needed. You're lent a public demo identity, good for
+> one vote.
 
 **0:55 · DO:** tap the thumbprint box beside **Habibu Maikano**. Click **Review
 my vote**. Hold on **Check your vote** for a beat, then click **Seal and cast my
 vote** and let the five steps tick on camera.
 
 **SAY** [33 words, while it seals and sends; then let the wait run silent]
-> I thumbprint, then confirm. Now it's signed as an eligible voter and locked
+> You thumbprint, then confirm. Now it's signed as an eligible voter and locked
 > right here on this device, with quantum-safe encryption. Only the locked
-> version is sent. My choice never leaves this page.
+> version is sent. Your choice never leaves this page.
 
 **1:15 · DO:** **Your vote is sealed** appears. Open **See the proof**. Point at
 **Ballot #N — inclusion check passed** and the two matching fingerprints. Click
 **view on the explorer** for two seconds, then come back.
 
 **SAY** [29 words]
-> Sealed. The proof: my ballot number comes from my own transaction, and the
-> fingerprint stored on chain matches what my phone locked. It reveals nothing
-> about who I chose.
+> Sealed. The proof: your ballot number comes from your own transaction, and
+> the fingerprint stored on chain matches what your phone locked. It reveals
+> nothing about who you chose.
 
 **1:30 · DO:** click **Results**. Point at the mock election's **sealed votes so
 far**, then the **finished test election** totals, then **How do we know it's
@@ -106,10 +106,10 @@ Read the first line of the story. Then click **Fast-forward to 2040**.
 tab for row 19.
 
 **SAY** [61 words]
-> We didn't get it right the first time. Our first contract, Booth dot sol, had
+> Booth didn't get it right the first time. Its first contract, Booth dot sol, had
 > trustees reveal their shares on chain so anyone could recount. Here's the
 > transaction. Two shares rebuild the election key, so that election, Booth
-> election two, is readable forever. We left it on chain. The live demo runs on
+> election two, is readable forever. It stays on chain. The live demo runs on
 > a new contract, where shares never go public.
 
 *(Booth.sol election 2 is contract `0x3270…`. The live demo is the mock
@@ -129,7 +129,7 @@ README's **Honest limitations** on GitHub.
 
 ---
 
-**Total spoken:** 375 words over 180 s, roughly 2.1 words a second. The live
+**Total spoken:** 378 words over 180 s, roughly 2.1 words a second. The live
 segment (0:40–1:40) carries 118 words, about 47 s of speech, which leaves
 roughly 13 s for the confirm step, the transaction wait and the explorer detour.
 The 0:20 block's 44 words include ML-KEM-1024 and ML-DSA-87, which take longer
